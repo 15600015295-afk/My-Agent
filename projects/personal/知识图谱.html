@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wilo PM 知识图谱</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; background:#0f0f14; color:#e0e0e0; overflow-x:hidden; }
+.header { background:linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding:20px 32px; border-bottom:1px solid #2a2a3e; display:flex; align-items:center; gap:16px; }
+.header h1 { font-size:20px; font-weight:600; color:#fff; }
+.header .badge { background:#009B84; color:#fff; padding:2px 10px; border-radius:12px; font-size:12px; }
+.stats-bar { display:flex; gap:12px; padding:16px 32px; background:#14141e; border-bottom:1px solid #2a2a3e; flex-wrap:wrap; }
+.stat-card { background:#1e1e2e; border-radius:10px; padding:12px 20px; min-width:140px; border:1px solid #2a2a3e; }
+.stat-card .num { font-size:28px; font-weight:700; color:#009B84; }
+.stat-card .label { font-size:12px; color:#888; margin-top:2px; }
+.tabs { display:flex; gap:0; background:#14141e; border-bottom:1px solid #2a2a3e; padding:0 32px; }
+.tab { padding:12px 24px; cursor:pointer; color:#888; font-size:14px; border-bottom:2px solid transparent; transition:all .2s; }
+.tab:hover { color:#ccc; }
+.tab.active { color:#009B84; border-bottom-color:#009B84; }
+.panel { display:none; padding:24px 32px; }
+.panel.active { display:block; }
+
+/* Graph */
+#graphCanvas { width:100%; height:600px; background:#0f0f14; border-radius:12px; border:1px solid #2a2a3e; cursor:grab; }
+#graphCanvas:active { cursor:grabbing; }
+.legend { display:flex; gap:16px; margin-top:12px; flex-wrap:wrap; }
+.legend-item { display:flex; align-items:center; gap:6px; font-size:12px; color:#aaa; }
+.legend-dot { width:10px; height:10px; border-radius:50%; }
+
+/* Products */
+.product-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px; }
+.product-card { background:#1e1e2e; border-radius:12px; padding:16px; border:1px solid #2a2a3e; transition:transform .15s, border-color .15s; }
+.product-card:hover { transform:translateY(-2px); border-color:#009B84; }
+.product-card .name { font-size:16px; font-weight:600; color:#fff; margin-bottom:4px; }
+.product-card .cat { font-size:11px; color:#009B84; text-transform:uppercase; letter-spacing:1px; }
+.product-card .prices { margin-top:12px; display:flex; flex-direction:column; gap:6px; }
+.price-row { display:flex; justify-content:space-between; align-items:center; }
+.price-row .label { font-size:12px; color:#888; }
+.price-row .value { font-size:14px; font-weight:600; }
+.price-row .value.list { color:#E8A838; }
+.price-row .value.dbp { color:#4A90D9; }
+.price-row .value.usp { color:#009B84; }
+.funnel { margin-top:12px; position:relative; }
+.funnel-bar { height:6px; border-radius:3px; margin-bottom:4px; transition:width .5s; }
+
+/* Memory */
+.memory-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.mem-card { background:#1e1e2e; border-radius:10px; padding:14px; border:1px solid #2a2a3e; font-size:13px; line-height:1.5; color:#ccc; }
+.mem-card .idx { color:#009B84; font-weight:700; margin-right:8px; }
+
+/* Filter */
+.filter-bar { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+.filter-btn { padding:6px 14px; border-radius:8px; border:1px solid #2a2a3e; background:transparent; color:#aaa; cursor:pointer; font-size:12px; transition:all .15s; }
+.filter-btn:hover, .filter-btn.active { background:#009B84; color:#fff; border-color:#009B84; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Wilo PM 知识图谱</h1>
+  <span class="badge">v2026.05.29</span>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-card"><div class="num">30</div><div class="label">知识页面</div></div>
+  <div class="stat-card"><div class="num">89</div><div class="label">交叉引用</div></div>
+  <div class="stat-card"><div class="num">14</div><div class="label">B2C产品</div></div>
+  <div class="stat-card"><div class="num">26</div><div class="label">记忆条目</div></div>
+  <div class="stat-card"><div class="num">144</div><div class="label">技能</div></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('graph')">知识图谱</div>
+  <div class="tab" onclick="switchTab('products')">产品定价</div>
+  <div class="tab" onclick="switchTab('memory')">记忆库</div>
+</div>
+
+<div id="graph" class="panel active">
+  <canvas id="graphCanvas"></canvas>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#009B84"></div>Entities</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4A90D9"></div>Concepts</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#E8A838"></div>Queries</div>
+    <div class="legend-item" style="margin-left:auto; color:#666">拖拽节点 · 滚轮缩放 · 点击查看详情</div>
+  </div>
+</div>
+
+<div id="products" class="panel">
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterProducts('all')">全部</button>
+    <button class="filter-btn" onclick="filterProducts('增压')">增压泵</button>
+    <button class="filter-btn" onclick="filterProducts('循环')">循环泵</button>
+    <button class="filter-btn" onclick="filterProducts('污水')">污水泵</button>
+  </div>
+  <div class="product-grid" id="productGrid"></div>
+</div>
+
+<div id="memory" class="panel">
+  <div class="memory-grid" id="memoryGrid"></div>
+</div>
+
+<script>
+const NODES = [{"id": 0, "label": "中国水泵市场B2C细分报告", "slug": "market-report-b2c-pump", "title": "中国水泵市场B2C细分报告", "type": "query", "folder": "queries", "confidence": "high", "size": 388, "links": 3, "color": "#E8A838"}, {"id": 1, "label": "水泵维护保养", "slug": "pump-maintenance", "title": "水泵维护保养", "type": "concept", "folder": "concepts", "confidence": "high", "size": 549, "links": 3, "color": "#4A90D9"}, {"id": 2, "label": "水泵系统设计", "slug": "pump-system-design", "title": "水泵系统设计", "type": "concept", "folder": "concepts", "confidence": "high", "size": 458, "links": 3, "color": "#4A90D9"}, {"id": 3, "label": "水泵结构组件", "slug": "pump-components", "title": "水泵结构组件", "type": "concept", "folder": "concepts", "confidence": "high", "size": 161, "links": 3, "color": "#4A90D9"}, {"id": 4, "label": "定价模型计算器", "slug": "pricing-model-calculator", "title": "定价模型计算器", "type": "concept", "folder": "concepts", "confidence": "high", "size": 309, "links": 1, "color": "#4A90D9"}, {"id": 5, "label": "渠道分析", "slug": "pump-channel-analysis", "title": "渠道分析", "type": "concept", "folder": "concepts", "confidence": "medium", "size": 113, "links": 0, "color": "#4A90D9"}, {"id": 6, "label": "情绪价值分析", "slug": "pump-emotional-value", "title": "情绪价值分析", "type": "concept", "folder": "concepts", "confidence": "medium", "size": 480, "links": 4, "color": "#4A90D9"}, {"id": 7, "label": "泵行业竞品专利布局分析", "slug": "pump-patent-analysis", "title": "泵行业竞品专利布局分析", "type": "concept", "folder": "concepts", "confidence": "medium", "size": 169, "links": 0, "color": "#4A90D9"}, {"id": 8, "label": "水泵产品培训材料", "slug": "pump-training-material", "title": "水泵产品培训材料", "type": "concept", "folder": "concepts", "confidence": "medium", "size": 479, "links": 1, "color": "#4A90D9"}, {"id": 9, "label": "PPT模板指南", "slug": "ppt-template-guide", "title": "PPT模板指南", "type": "concept", "folder": "concepts", "confidence": "medium", "size": 294, "links": 0, "color": "#4A90D9"}, {"id": 10, "label": "水泵技术概念", "slug": "pump-technical-concepts", "title": "水泵技术概念", "type": "concept", "folder": "concepts", "confidence": "high", "size": 409, "links": 3, "color": "#4A90D9"}, {"id": 11, "label": "水泵技术发展趋势", "slug": "pump-technology-trends", "title": "水泵技术发展趋势", "type": "concept", "folder": "concepts", "confidence": "medium", "size": 275, "links": 5, "color": "#4A90D9"}, {"id": 12, "label": "智能水泵技术", "slug": "pump-smart-technology", "title": "智能水泵技术", "type": "concept", "folder": "concepts", "confidence": "medium", "size": 410, "links": 4, "color": "#4A90D9"}, {"id": 13, "label": "水泵分类", "slug": "pump-classification", "title": "水泵分类", "type": "concept", "folder": "concepts", "confidence": "high", "size": 120, "links": 5, "color": "#4A90D9"}, {"id": 14, "label": "需求洞察方法", "slug": "need-insight-methods", "title": "需求洞察方法", "type": "concept", "folder": "concepts", "confidence": "medium", "size": 375, "links": 1, "color": "#4A90D9"}, {"id": 15, "label": "水泵B2C用户画像分析", "slug": "pump-user-personas", "title": "水泵B2C用户画像分析", "type": "concept", "folder": "concepts", "confidence": "medium", "size": 230, "links": 3, "color": "#4A90D9"}, {"id": 16, "label": "泵浦技术前瞻研究", "slug": "pump-tech-foresight", "title": "泵浦技术前瞻研究", "type": "concept", "folder": "concepts", "confidence": "medium", "size": 490, "links": 5, "color": "#4A90D9"}, {"id": 17, "label": "用户体验设计", "slug": "pump-user-experience", "title": "用户体验设计", "type": "concept", "folder": "concepts", "confidence": "medium", "size": 393, "links": 5, "color": "#4A90D9"}, {"id": 18, "label": "水泵应用场景", "slug": "pump-applications", "title": "水泵应用场景", "type": "concept", "folder": "concepts", "confidence": "high", "size": 317, "links": 3, "color": "#4A90D9"}, {"id": 19, "label": "市场趋势预测", "slug": "market-trend-forecast", "title": "市场趋势预测", "type": "concept", "folder": "concepts", "confidence": "medium", "size": 196, "links": 2, "color": "#4A90D9"}, {"id": 20, "label": "家用小泵技术趋势", "slug": "pump-residential-trends", "title": "家用小泵技术趋势", "type": "concept", "folder": "concepts", "confidence": "high", "size": 338, "links": 3, "color": "#4A90D9"}, {"id": 21, "label": "水泵选型方法", "slug": "pump-selection", "title": "水泵选型方法", "type": "concept", "folder": "concepts", "confidence": "high", "size": 236, "links": 4, "color": "#4A90D9"}, {"id": 22, "label": "水泵基础概念", "slug": "pump-basics", "title": "水泵基础概念", "type": "concept", "folder": "concepts", "confidence": "high", "size": 76, "links": 5, "color": "#4A90D9"}, {"id": 23, "label": "水泵故障诊断", "slug": "pump-troubleshooting", "title": "水泵故障诊断", "type": "concept", "folder": "concepts", "confidence": "high", "size": 348, "links": 3, "color": "#4A90D9"}, {"id": 24, "label": "水泵性能参数（校核版）", "slug": "pump-parameters-verified", "title": "水泵性能参数（校核版）", "type": "concept", "folder": "concepts", "confidence": "high", "size": 302, "links": 4, "color": "#4A90D9"}, {"id": 25, "label": "竞品动态监控机制", "slug": "competitor-monitoring", "title": "竞品动态监控机制", "type": "concept", "folder": "concepts", "confidence": "medium", "size": 403, "links": 3, "color": "#4A90D9"}, {"id": 26, "label": "水泵行业标准", "slug": "pump-standards", "title": "水泵行业标准", "type": "concept", "folder": "concepts", "confidence": "high", "size": 283, "links": 2, "color": "#4A90D9"}, {"id": 27, "label": "水泵性能曲线", "slug": "pump-curves", "title": "水泵性能曲线", "type": "concept", "folder": "concepts", "confidence": "high", "size": 307, "links": 3, "color": "#4A90D9"}, {"id": 28, "label": "Wilo产品线深度分析", "slug": "wilo-product-line", "title": "Wilo产品线深度分析", "type": "entity", "folder": "entities", "confidence": "high", "size": 313, "links": 3, "color": "#009B84"}, {"id": 29, "label": "水泵竞品深度分析", "slug": "competitor-analysis", "title": "水泵竞品深度分析", "type": "wiki", "folder": "entities", "confidence": "medium", "size": 382, "links": 5, "color": "#009B84"}];
+const EDGES = [{"from": 0, "to": 25}, {"from": 0, "to": 19}, {"from": 0, "to": 5}, {"from": 1, "to": 23}, {"from": 1, "to": 3}, {"from": 1, "to": 2}, {"from": 2, "to": 21}, {"from": 2, "to": 24}, {"from": 2, "to": 23}, {"from": 3, "to": 22}, {"from": 3, "to": 13}, {"from": 3, "to": 23}, {"from": 4, "to": 28}, {"from": 6, "to": 20}, {"from": 6, "to": 17}, {"from": 6, "to": 12}, {"from": 6, "to": 14}, {"from": 8, "to": 9}, {"from": 10, "to": 22}, {"from": 10, "to": 24}, {"from": 10, "to": 27}, {"from": 11, "to": 22}, {"from": 11, "to": 24}, {"from": 11, "to": 26}, {"from": 11, "to": 16}, {"from": 11, "to": 7}, {"from": 12, "to": 20}, {"from": 12, "to": 11}, {"from": 12, "to": 17}, {"from": 12, "to": 7}, {"from": 13, "to": 22}, {"from": 13, "to": 24}, {"from": 13, "to": 3}, {"from": 13, "to": 10}, {"from": 13, "to": 18}, {"from": 14, "to": 15}, {"from": 15, "to": 17}, {"from": 15, "to": 6}, {"from": 15, "to": 14}, {"from": 16, "to": 22}, {"from": 16, "to": 12}, {"from": 16, "to": 26}, {"from": 16, "to": 11}, {"from": 16, "to": 7}, {"from": 17, "to": 20}, {"from": 17, "to": 12}, {"from": 17, "to": 6}, {"from": 17, "to": 15}, {"from": 17, "to": 14}, {"from": 18, "to": 13}, {"from": 18, "to": 21}, {"from": 18, "to": 2}, {"from": 19, "to": 29}, {"from": 19, "to": 0}, {"from": 20, "to": 22}, {"from": 20, "to": 11}, {"from": 20, "to": 12}, {"from": 21, "to": 24}, {"from": 21, "to": 27}, {"from": 21, "to": 2}, {"from": 21, "to": 18}, {"from": 22, "to": 13}, {"from": 22, "to": 24}, {"from": 22, "to": 21}, {"from": 22, "to": 18}, {"from": 22, "to": 10}, {"from": 23, "to": 3}, {"from": 23, "to": 24}, {"from": 23, "to": 1}, {"from": 24, "to": 22}, {"from": 24, "to": 27}, {"from": 24, "to": 21}, {"from": 24, "to": 26}, {"from": 25, "to": 0}, {"from": 25, "to": 14}, {"from": 25, "to": 29}, {"from": 26, "to": 24}, {"from": 26, "to": 21}, {"from": 27, "to": 24}, {"from": 27, "to": 21}, {"from": 27, "to": 2}, {"from": 28, "to": 29}, {"from": 28, "to": 4}, {"from": 28, "to": 8}, {"from": 29, "to": 25}, {"from": 29, "to": 19}, {"from": 29, "to": 5}, {"from": 29, "to": 7}, {"from": 29, "to": 28}];
+const PRODUCTS = [{"name": "Reno-20", "cat": "增压", "pg": "PG05", "list": 1210, "coeff": 0.405, "usp": 799, "dbp": 490}, {"name": "Reno-25", "cat": "增压", "pg": "PG05", "list": 1558, "coeff": 0.405, "usp": 899, "dbp": 631}, {"name": "Reno-30", "cat": "增压", "pg": "PG05", "list": 1918, "coeff": 0.405, "usp": 999, "dbp": 777}, {"name": "HiMulti Mini", "cat": "增压", "pg": "PG05", "list": 3316, "coeff": 0.405, "usp": null, "dbp": 1343}, {"name": "HiMulti WiFi", "cat": "增压", "pg": "PG05", "list": 4036, "coeff": 0.405, "usp": null, "dbp": 1635}, {"name": "HiMulti Plus", "cat": "增压", "pg": "PG05", "list": 4793, "coeff": 0.405, "usp": null, "dbp": 1941}, {"name": "HiMulti 2-42", "cat": "增压", "pg": "PG05", "list": 3658, "coeff": 0.405, "usp": 3099, "dbp": 1481}, {"name": "iCOR Pro 4-46", "cat": "增压", "pg": "PG05", "list": 6758, "coeff": 0.405, "usp": 4299, "dbp": 2737}, {"name": "iCOR Pro 4-65", "cat": "增压", "pg": "PG05", "list": 8490, "coeff": 0.405, "usp": null, "dbp": 3438}, {"name": "MGC-15", "cat": "循环", "pg": "PG01", "list": 1511, "coeff": 0.405, "usp": 1399, "dbp": 612}, {"name": "MC mini", "cat": "循环", "pg": "PG05", "list": 2042, "coeff": 0.405, "usp": 1599, "dbp": 827}, {"name": "MC Pro", "cat": "循环", "pg": "PG01", "list": 3255, "coeff": 0.405, "usp": 2899, "dbp": 1318}, {"name": "CX1", "cat": "污水", "pg": "PG07", "list": 7325, "coeff": 0.567, "usp": 4599, "dbp": 4153}, {"name": "SANI-XS", "cat": "污水", "pg": "PG07", "list": 9259, "coeff": 0.567, "usp": null, "dbp": 5250}];
+const MEMORY = ["工作邮箱 guojin.chen@wilo.com。代理：172.22.128.1:10808（V2RayN全局模式，Windows WSL虚拟网卡IP）。", "竞品价格方法论：必须使用实际到手价（非挂牌价）。参考来源：什么值得买爆料、京东促销到手价。渠道价差通常27-49%。", "竞品份额框架：中国排污泵335亿市场——国际25-30%/国产45-50%(凯泉12-14%/新界10-12%)/长尾25%。威乐BSC约12%/B2C狭义14", "Wilo配色：Green#009B84(Pantone334)，Black#1A1A1A，Grey#787878，Silver#8A8D8F。C端界面不加Bas", "数据源：英文可抓取GMInsights/QYResearch/6wResearch。国内来源全部反爬。数据标注格式：来源（YYYY.MM.DD）。网页抓取降级链"];
+
+// Tab switching
+function switchTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'graph') initGraph();
+}
+
+// Force-directed graph
+let graphState = { nodes: [], edges: [], dragging: null, offset: {x:0,y:0}, scale:1, pan:{x:0,y:0} };
+
+function initGraph() {
+  const canvas = document.getElementById('graphCanvas');
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width - 48;
+  canvas.height = 600;
+  
+  const W = canvas.width, H = canvas.height;
+  
+  // Initialize positions
+  if (graphState.nodes.length === 0) {
+    const folderGroups = {};
+    NODES.forEach((n, i) => {
+      if (!folderGroups[n.folder]) folderGroups[n.folder] = [];
+      folderGroups[n.folder].push(i);
+    });
+    
+    const folderPos = {
+      'entities': {x: W*0.3, y: H*0.3},
+      'concepts': {x: W*0.6, y: H*0.5},
+      'queries': {x: W*0.8, y: H*0.2},
+    };
+    
+    graphState.nodes = NODES.map((n, i) => {
+      const fp = folderPos[n.folder] || {x: W/2, y: H/2};
+      const group = folderGroups[n.folder] || [i];
+      const idx = group.indexOf(i);
+      const angle = (idx / group.length) * Math.PI * 2;
+      const r = 80 + Math.random() * 60;
+      return {
+        ...n,
+        x: fp.x + Math.cos(angle) * r + (Math.random()-0.5)*40,
+        y: fp.y + Math.sin(angle) * r + (Math.random()-0.5)*40,
+        vx: 0, vy: 0,
+      };
+    });
+    graphState.edges = EDGES;
+  }
+  
+  // Physics
+  function tick() {
+    const nodes = graphState.nodes;
+    const edges = graphState.edges;
+    
+    // Repulsion
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i+1; j < nodes.length; j++) {
+        let dx = nodes[j].x - nodes[i].x;
+        let dy = nodes[j].y - nodes[i].y;
+        let d = Math.sqrt(dx*dx + dy*dy) || 1;
+        let f = 800 / (d * d);
+        nodes[i].vx -= dx/d * f;
+        nodes[i].vy -= dy/d * f;
+        nodes[j].vx += dx/d * f;
+        nodes[j].vy += dy/d * f;
+      }
+    }
+    
+    // Attraction (edges)
+    for (const e of edges) {
+      let a = nodes[e.from], b = nodes[e.to];
+      let dx = b.x - a.x, dy = b.y - a.y;
+      let d = Math.sqrt(dx*dx + dy*dy) || 1;
+      let f = (d - 120) * 0.005;
+      a.vx += dx/d * f;
+      a.vy += dy/d * f;
+      b.vx -= dx/d * f;
+      b.vy -= dy/d * f;
+    }
+    
+    // Center gravity
+    for (const n of nodes) {
+      n.vx += (W/2 - n.x) * 0.001;
+      n.vy += (H/2 - n.y) * 0.001;
+      n.vx *= 0.85;
+      n.vy *= 0.85;
+      if (!graphState.dragging || graphState.dragging !== n) {
+        n.x += n.vx;
+        n.y += n.vy;
+      }
+    }
+  }
+  
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(graphState.pan.x, graphState.pan.y);
+    ctx.scale(graphState.scale, graphState.scale);
+    
+    // Edges
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    for (const e of graphState.edges) {
+      const a = graphState.nodes[e.from], b = graphState.nodes[e.to];
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+    
+    // Nodes
+    for (const n of graphState.nodes) {
+      const r = 6 + Math.sqrt(n.links) * 3;
+      
+      // Glow
+      const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r*2);
+      grad.addColorStop(0, n.color + '40');
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r*2, 0, Math.PI*2);
+      ctx.fill();
+      
+      // Node
+      ctx.fillStyle = n.color;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r, 0, Math.PI*2);
+      ctx.fill();
+      
+      // Label
+      ctx.fillStyle = '#ccc';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(n.label, n.x, n.y + r + 14);
+    }
+    
+    ctx.restore();
+    tick();
+    requestAnimationFrame(draw);
+  }
+  
+  // Interaction
+  canvas.onmousedown = (e) => {
+    const mx = (e.offsetX - graphState.pan.x) / graphState.scale;
+    const my = (e.offsetY - graphState.pan.y) / graphState.scale;
+    for (const n of graphState.nodes) {
+      const dx = mx - n.x, dy = my - n.y;
+      if (dx*dx + dy*dy < 400) {
+        graphState.dragging = n;
+        graphState.offset = {x: dx, y: dy};
+        return;
+      }
+    }
+  };
+  canvas.onmousemove = (e) => {
+    if (graphState.dragging) {
+      graphState.dragging.x = (e.offsetX - graphState.pan.x) / graphState.scale - graphState.offset.x;
+      graphState.dragging.y = (e.offsetY - graphState.pan.y) / graphState.scale - graphState.offset.y;
+    }
+  };
+  canvas.onmouseup = () => { graphState.dragging = null; };
+  canvas.onwheel = (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? 0.9 : 1.1;
+    graphState.scale = Math.max(0.3, Math.min(3, graphState.scale * delta));
+  };
+  
+  draw();
+}
+
+// Products
+function renderProducts(filter) {
+  const grid = document.getElementById('productGrid');
+  const filtered = filter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === filter);
+  
+  grid.innerHTML = filtered.map(p => {
+    const dbp = p.dbp;
+    const maxVal = p.list;
+    const dbpW = Math.round(dbp / maxVal * 100);
+    const uspW = p.usp ? Math.round(p.usp / maxVal * 100) : 0;
+    
+    return '<div class="product-card">' +
+      '<div class="cat">' + p.cat + ' · ' + p.pg + '</div>' +
+      '<div class="name">' + p.name + '</div>' +
+      '<div class="prices">' +
+        '<div class="price-row"><span class="label">标价 List Price</span><span class="value list">¥' + p.list.toLocaleString() + '</span></div>' +
+        '<div class="price-row"><span class="label">DBP 经销商价</span><span class="value dbp">¥' + dbp.toLocaleString() + '</span></div>' +
+        (p.usp ? '<div class="price-row"><span class="label">USP 到手价</span><span class="value usp">¥' + p.usp.toLocaleString() + '</span></div>' : '') +
+      '</div>' +
+      '<div class="funnel">' +
+        '<div class="funnel-bar" style="width:100%;background:#E8A838"></div>' +
+        '<div class="funnel-bar" style="width:' + dbpW + '%;background:#4A90D9"></div>' +
+        (p.usp ? '<div class="funnel-bar" style="width:' + uspW + '%;background:#009B84"></div>' : '') +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function filterProducts(cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderProducts(cat);
+}
+
+// Memory
+function renderMemory() {
+  const grid = document.getElementById('memoryGrid');
+  grid.innerHTML = MEMORY.map((m, i) => 
+    '<div class="mem-card"><span class="idx">' + (i+1) + '</span>' + m + '</div>'
+  ).join('');
+}
+
+// Init
+initGraph();
+renderProducts('all');
+renderMemory();
+</script>
+</body>
+</html>

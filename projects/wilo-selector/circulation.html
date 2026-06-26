@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="theme-color" content="#009B84">
+    <meta name="description" content="Wilo威乐热水循环器智能选型工具">
+    <link rel="apple-touch-icon" href="Logo(1).png">
+    <title>Wilo 威乐热水循环器选型</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+</head>
+<body>
+    <div class="lang-toggle-container">
+        <button class="lang-btn active" id="langZh" onclick="switchLang('zh')">中文</button>
+        <button class="lang-btn" id="langEn" onclick="switchLang('en')">English</button>
+    </div>
+
+    <div class="container">
+        <!-- Category Tab Switcher -->
+        <div class="tab-switcher">
+            <a href="home.html" class="tab-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px;"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>首页</a>
+            <a href="index.html" class="tab-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px;"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>增压泵</a>
+            <a href="circulation.html" class="tab-btn active"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px;"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>热水循环器</a>
+            <a href="sewage.html" class="tab-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px;"><path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/></svg>污水提升</a>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <img src="Logo(1).png" alt="Wilo" class="logo-img">
+                <h1>热水循环器智能选型</h1>
+                <p>即开即热 · 零冷水等待</p>
+                <div class="header-badge">
+                    <span>♻️</span>
+                    <span>精准匹配</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 1: House Type -->
+        <div class="section-title">
+            <span class="icon">🏠</span>
+            <h2>选择户型</h2>
+        </div>
+        <div class="card">
+            <div class="type-selector">
+                <div class="type-btn active" onclick="selectType('normal', this)">
+                    <span class="icon">🏠</span>
+                    <span class="name">普通住宅</span>
+                    <span class="sub">80-240㎡</span>
+                </div>
+                <div class="type-btn" onclick="selectType('large', this)">
+                    <span class="icon">🏢</span>
+                    <span class="name">大平层</span>
+                    <span class="sub">160-500㎡</span>
+                </div>
+                <div class="type-btn" onclick="selectType('villa', this)">
+                    <span class="icon">🏛️</span>
+                    <span class="name">别墅</span>
+                    <span class="sub">220-1000㎡</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Area -->
+        <div class="section-title">
+            <span class="icon">📐</span>
+            <h2>房屋面积</h2>
+        </div>
+        <div class="card">
+            <div class="area-grid" id="areaGrid">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Step 3: Hot Water Fixtures -->
+        <div class="section-title">
+            <span class="icon">🚿</span>
+            <h2>热水器具数量</h2>
+            <span class="required">* 必选</span>
+        </div>
+        <div class="card">
+            <div class="fixture-grid" id="fixtureCard">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Step 4: Return Pipe -->
+        <div class="section-title">
+            <span class="icon">🔄</span>
+            <h2>回水管</h2>
+        </div>
+        <div class="card">
+            <div class="pill-grid">
+                <div class="pill-btn active" onclick="selectReturnPipe(true, this)">
+                    <span class="pill-icon">✅</span>
+                    <span class="pill-name">有回水管</span>
+                </div>
+                <div class="pill-btn" onclick="selectReturnPipe(false, this)">
+                    <span class="pill-icon">❌</span>
+                    <span class="pill-name">无回水管</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 5: Temperature Slider -->
+        <div class="card">
+            <div class="slider-container">
+                <div class="slider-header">
+                    <span class="slider-label">🌡️ 热水温度</span>
+                    <span class="slider-value" id="tempValue">42℃</span>
+                </div>
+                <input type="range" id="tempSlider" min="35" max="60" value="42" oninput="updateTemp(this)">
+            </div>
+        </div>
+
+        <!-- System Parameters (auto-calculated) -->
+        <div class="section-title">
+            <span class="icon">⚙️</span>
+            <h2>系统参数</h2>
+        </div>
+        <div class="card">
+            <div class="param-grid" id="paramGrid">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="submit-btn" onclick="calculate()">
+            🔍 一键智能选型
+        </button>
+
+        <!-- Results -->
+        <div class="results" id="results">
+            <div class="section-title">
+                <span class="icon">📊</span>
+                <h2>选型结果</h2>
+            </div>
+
+            <div class="metrics" id="metrics">
+                <!-- Rendered by JS -->
+            </div>
+
+            <div id="productCards">
+                <!-- Rendered by JS -->
+            </div>
+
+            <!-- Energy Consumption -->
+            <div class="section-title">
+                <span class="icon">⚡</span>
+                <h2>能耗估算</h2>
+            </div>
+
+            <div class="card">
+                <div class="section-title" style="padding:0;margin-bottom:12px;">
+                    <span class="icon">🔄</span>
+                    <h2>循环模式</h2>
+                </div>
+                <div class="pill-grid">
+                    <div class="pill-btn" onclick="selectMode('single', this)" id="mode-single">
+                        <span class="pill-icon">1️⃣</span>
+                        <span class="pill-name">单次循环</span>
+                    </div>
+                    <div class="pill-btn" onclick="selectMode('timer', this)" id="mode-timer">
+                        <span class="pill-icon">⏰</span>
+                        <span class="pill-name">定时循环</span>
+                    </div>
+                    <div class="pill-btn active" onclick="selectMode('always', this)" id="mode-always">
+                        <span class="pill-icon">🔁</span>
+                        <span class="pill-name">全天循环</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title" style="padding:0;margin-bottom:12px;">
+                    <span class="icon">🔥</span>
+                    <h2>热源类型</h2>
+                </div>
+                <div class="pill-grid">
+                    <div class="pill-btn active" onclick="selectHeatSource('gas', this)" id="heat-gas">
+                        <span class="pill-icon">🔥</span>
+                        <span class="pill-name">燃气热水器</span>
+                    </div>
+                    <div class="pill-btn" onclick="selectHeatSource('air', this)" id="heat-air">
+                        <span class="pill-icon">🌬️</span>
+                        <span class="pill-name">空气能</span>
+                    </div>
+                    <div class="pill-btn" onclick="selectHeatSource('electric', this)" id="heat-electric">
+                        <span class="pill-icon">⚡</span>
+                        <span class="pill-name">电热水器</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="energyResult">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+                <div id="exportRow" style="display:flex;gap:8px;margin-top:12px"></div>
+        <div class="history-modal" id="historyModal">
+            <div class="history-modal-content">
+                <div class="history-modal-header">
+                    <h3>📋 历史记录</h3>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-empty">暂无选型记录</div>
+                </div>
+            </div>
+        </div>
+        <!-- Disclaimer -->
+        <div class="footer">
+            <p style="font-size:11px;color:#AEAEB2;margin-bottom:8px;">⚠️ 免责声明</p>
+            <p style="font-size:10px;color:#C7C7CC;line-height:1.6;">
+                本选型工具仅供参考，不构成专业建议。<br>
+                实际选型需结合现场工况、管道布局、保温状况等因素综合评估。<br>
+                能耗计算基于理论模型，管道长度包含供水管和回水管。实际能耗受使用习惯、环境温度等影响。<br>
+                产品参数以官方技术手册为准。<br>
+                © 2026 Wilo. All rights reserved.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // State with default values
+        // ============================================
+        const s = {
+            type: 'normal',
+            area: 120,
+            temp: 42,
+            mode: 'always',
+            heatSource: 'air',
+            hasReturnPipe: true,
+            fix: { wash_basin: 1, shower: 1, kitchen_sink: 1 }
+        };
+
+        // Helper function to get pipe length
+        
+
+
+        // ============================================
+        // Mobile Optimization
+        // ============================================
+        (function() {
+            document.addEventListener('click', function(e) {
+                if (e.target.matches('button, .type-btn, .area-btn, .pill-btn, .fixture-btn, .buy-btn')) {
+                    if (navigator.vibrate) navigator.vibrate(10);
+                }
+            });
+        })();
+
+        // ============================================
+        // Products Database
+        // ============================================
+        const products = [
+            {
+                model: "Wilo MGC-15",
+                power: 65,
+                head: 14,
+                flow: 2.0,
+                port: "G3/4\"",
+                price: 699,
+                link: "https://search.jd.com/Search?keyword=Wilo+MGC-15&enc=utf-8",
+                feat: ["65W低功耗", "超静音", "经济实惠"],
+                desc: "高性价比之选 · 普通住宅首选",
+                tag: "value",
+                detail: "• 65W低功耗，节能省电\n• 超静音运行，不影响休息\n• G3/4\"标准接口\n• 安装简便，即插即用\n• 适合普通住宅热水循环"
+            },
+            {
+                model: "Wilo Magic Cube mini",
+                power: 65,
+                head: 14.5,
+                flow: 2.0,
+                port: "G3/4\"",
+                price: 1599,
+                link: "https://search.jd.com/Search?keyword=Wilo+Magic+Cube+mini&enc=utf-8",
+                feat: ["WiFi智控", "定时循环", "小巧设计"],
+                desc: "智能之选 · WiFi远程控制",
+                tag: "hot",
+                detail: "• WiFi远程控制，手机随时设置\n• 智能定时循环，按需运行\n• 65W低功耗\n• 小巧设计，不占空间\n• 适合中高端住宅"
+            },
+            {
+                model: "Wilo Magic Cube Pro",
+                power: 110,
+                head: 16,
+                flow: 1.1,
+                port: "G1/2\"",
+                price: 2899,
+                link: "https://search.jd.com/Search?keyword=Wilo+Magic+Cube+Pro&enc=utf-8",
+                feat: ["大扬程16m", "WiFi智控", "别墅专用"],
+                desc: "旗舰之选 · 大户型/别墅",
+                tag: "pro",
+                detail: "• 16m大扬程，覆盖大户型\n• WiFi远程控制\n• 智能变频，按需运行\n• G1/2\"接口\n• 适合大平层、别墅"
+            }
+        ];
+
+        // ============================================
+        // Hot Water Fixtures
+        // ============================================
+        const fixtures = {
+            wash_basin:   { name: "洗手盆",     emoji: "🚰" },
+            shower:       { name: "淋浴花洒",   emoji: "🚿" },
+            bathtub:      { name: "浴缸",       emoji: "🛁" },
+            kitchen_sink: { name: "厨房水槽",   emoji: "🍳" },
+            dishwasher:   { name: "洗碗机",     emoji: "🍽️" },
+            washer:       { name: "洗衣机",     emoji: "🧺" }
+        };
+
+        // ============================================
+        // Area Ranges
+        // ============================================
+        const A = {
+            normal: [80, 120, 180, 240],
+            large:  [160, 240, 300, 500],
+            villa:  [220, 360, 500, 1000]
+        };
+
+        // ============================================
+        // Head Calculation Ranges
+        // ============================================
+        const HEAD_RANGE = {
+            normal: { min: 80, max: 240, hMin: 5, hMax: 6 },
+            large:  { min: 160, max: 500, hMin: 6, hMax: 8 },
+            villa:  { min: 220, max: 1000, hMin: 8, hMax: 10 }
+        };
+
+        // Pipe length coefficients
+        
+
+        // ============================================
+        // State
+        // ============================================
+        
+
+        // ============================================
+        // Calculation Functions
+        // ============================================
+        function calcHead(type, area) {
+            const hr = HEAD_RANGE[type];
+            const ratio = (area - hr.min) / (hr.max - hr.min);
+            const clamped = Math.max(0, Math.min(1, ratio));
+            return hr.hMin + clamped * (hr.hMax - hr.hMin);
+        }
+
+        function calcPipeLength(type, area) {
+            // 根据房型和供热方式计算管道长度（供水+回水）
+            // 普通住宅：局部热水器，管道长度基于用水点数量
+            // 大平层：集中式燃气热水器在厨房，管道长度 = 厨房到各卫生间距离
+            // 别墅：加热设备在地下室，管道长度 = 地下室到各楼层距离
+            
+            // 用水点数量估算（基于面积）
+            let numPoints;
+            if (area <= 100) numPoints = 3;       // 1洗手盆+1淋浴+1厨房
+            else if (area <= 150) numPoints = 4;   // 2洗手盆+1淋浴+1厨房
+            else if (area <= 200) numPoints = 5;   // 2洗手盆+2淋浴+1厨房
+            else if (area <= 300) numPoints = 6;   // 2洗手盆+2淋浴+1浴缸+1厨房
+            else if (area <= 400) numPoints = 8;   // 3洗手盆+2淋浴+2浴缸+1厨房
+            else if (area <= 600) numPoints = 10;  // 3洗手盆+3淋浴+2浴缸+2厨房
+            else numPoints = 12;                   // 4洗手盆+3淋浴+3浴缸+2厨房
+            
+            // 每个用水点的平均管道长度（供水+回水）
+            let avgLength;
+            if (type === 'normal') {
+                // 普通住宅：局部热水器，距离短
+                // 热水器在厨房/卫生间附近，每个用水点平均4-5m
+                avgLength = 4.5;
+            } else if (type === 'large') {
+                // 大平层：集中式燃气热水器在厨房
+                // 厨房到各卫生间距离较远，每个用水点平均8-10m
+                avgLength = 9;
+            } else {
+                // 别墅：加热设备在地下室
+                // 地下室到各楼层距离最远，每个用水点平均12-15m
+                avgLength = 14;
+            }
+            
+            return numPoints * avgLength;
+        }
+
+                // ============================================
+        // Get pipe length from state
+        // ============================================
+        
+        // ============================================
+        // Calculate pipe diameter per GB50015
+        // ============================================
+        function calcPipeDiameter(flowM3h) {
+            // GB50015: 热水管流速0.8m/s
+            // D = √(4Q/πv)，选择标准DN
+            // 回水管比供水管小一个DN级别
+            var v = 0.8;
+            var flowM3s = flowM3h / 3600;
+            var D_m = Math.sqrt(4 * flowM3s / (Math.PI * v));
+            var D_mm = D_m * 1000;
+
+            var supply, ret;
+            if (D_mm <= 15) { supply = 15; ret = 15; }
+            else if (D_mm <= 20) { supply = 20; ret = 15; }
+            else if (D_mm <= 25) { supply = 25; ret = 20; }
+            else if (D_mm <= 32) { supply = 32; ret = 25; }
+            else { supply = 40; ret = 32; }
+
+            return { supply: supply, ret: ret };
+        }
+
+        // DN外径映射 (mm)
+        var DN_OD = { 15: 21.3, 20: 26.9, 25: 33.7, 32: 42.4, 40: 48.3 };
+
+        function getPipeLength() {
+            const area = s.area || 120;
+            const type = s.type || 'normal';
+            return calcPipeLength(type, area);
+        }
+
+function calcEnergy(pipeLength, tempDiff, mode) {
+            // 区分供水管和回水管的管径和长度
+            // 供水管占总长度60%，回水管占40%
+            var flowM3h = s.type === 'villa' ? 2.0 : 1.5;
+            var dia = calcPipeDiameter(flowM3h);
+            
+            var D_supply = DN_OD[dia.supply] / 1000;  // m
+            var D_return = DN_OD[dia.ret] / 1000;     // m
+            
+            var L_supply = pipeLength * 0.6;
+            var L_return = pipeLength * 0.4;
+            
+            var T_env = 20;
+            var dT = tempDiff - T_env;
+            var K_insulated = 3.0;   // 标准保温（平均保温质量，有部分裸露段）
+            var K_uninsulated = 6.0; // 保温较差（老管道，多处无保温/破损）
+            var pumpPower = 65;
+
+            // 供水管散热 + 回水管散热
+            var Q_insulated = K_insulated * Math.PI * (D_supply * L_supply + D_return * L_return) * dT;
+            var Q_uninsulated = K_uninsulated * Math.PI * (D_supply * L_supply + D_return * L_return) * dT;
+
+            var hoursPerDay;
+            switch(mode) {
+                case 'single': hoursPerDay = 0.75; break;
+                case 'timer':  hoursPerDay = 8; break;
+                case 'always': hoursPerDay = 24; break;
+                default: hoursPerDay = 24;
+            }
+
+            var energy_insulated = (pumpPower + Q_insulated) * hoursPerDay / 1000;
+            var energy_uninsulated = (pumpPower + Q_uninsulated) * hoursPerDay / 1000;
+
+            return {
+                q_insulated: Q_insulated,
+                q_uninsulated: Q_uninsulated,
+                energy_insulated: energy_insulated,
+                energy_uninsulated: energy_uninsulated,
+                hoursPerDay: hoursPerDay,
+                pumpPower: pumpPower,
+                supplyDn: dia.supply,
+                returnDn: dia.ret,
+                supplyLen: L_supply,
+                returnLen: L_return
+            };
+        }
+
+        // ============================================
+        // Render Functions
+        // ============================================
+        function renderAreas() {
+            const grid = document.getElementById('areaGrid');
+            grid.innerHTML = A[s.type].map(a => `
+                <div class="area-btn ${a === s.area ? 'active' : ''}" onclick="selArea(${a})">
+                    ${a}㎡
+                </div>
+            `).join('');
+        }
+
+        function renderFixtures() {
+            const grid = document.getElementById('fixtureCard');
+            grid.innerHTML = Object.entries(fixtures).map(([k, f]) => `
+                <div class="fixture-item ${s.fix[k] ? 'selected' : ''}" onclick="togFix('${k}')">
+                    <div class="fixture-left">
+                        <span class="fixture-icon">${f.emoji}</span>
+                        <span class="fixture-name">${f.name}</span>
+                    </div>
+                    <div class="fixture-controls">
+                        <button class="fixture-btn" onclick="event.stopPropagation(); adj('${k}', -1)" ${!s.fix[k] ? 'disabled' : ''}>−</button>
+                        <span class="fixture-count" id="f-${k}">${s.fix[k] || 0}</span>
+                        <button class="fixture-btn" onclick="event.stopPropagation(); adj('${k}', 1)">+</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderParams() {
+            const grid = document.getElementById('paramGrid');
+            const pipeLen = calcPipeLength(s.type, s.area);
+            const head = calcHead(s.type, s.area);
+            var flowM3h = s.type === 'villa' ? 2.0 : 1.5;
+            var dia = calcPipeDiameter(flowM3h);
+            var pipeDia = 'DN' + dia.supply;
+            var returnDia = s.hasReturnPipe ? 'DN' + dia.ret : '—';
+
+            grid.innerHTML = `
+                <div class="param-item">
+                    <span class="param-label">管道长度（供水+回水）</span>
+                    <span class="param-value">${pipeLen.toFixed(0)}m</span>
+                </div>
+                <div class="param-item">
+                    <span class="param-label">供水管径</span>
+                    <span class="param-value">${pipeDia}</span>
+                </div>
+                <div class="param-item">
+                    <span class="param-label">回水管径</span>
+                    <span class="param-value">${returnDia}</span>
+                </div>
+                <div class="param-item">
+                    <span class="param-label">所需扬程</span>
+                    <span class="param-value">${head.toFixed(1)}m</span>
+                </div>
+            `;
+            updateEnergy();
+        }
+
+        function updateTemp(el) {
+            s.temp = parseInt(el.value);
+            document.getElementById('tempValue').textContent = s.temp + '℃';
+            // Update slider gradient
+            const progress = ((s.temp - 35) / (60 - 35)) * 100;
+            el.style.setProperty('--progress', progress + '%');
+            updateEnergy();
+        }
+
+        // ============================================
+        // Interaction Handlers
+        // ============================================
+        function togFix(k) {
+            if (!s.fix[k]) s.fix[k] = 1;
+            renderFixtures();
+        }
+
+        function adj(k, d) {
+            s.fix[k] = Math.max(0, Math.min(10, (s.fix[k] || 0) + d));
+            if (s.fix[k] === 0) delete s.fix[k];
+            renderFixtures();
+        }
+
+        function selArea(a) {
+            s.area = a;
+            renderAreas();
+            renderParams();
+        }
+
+        function selectType(t, el) {
+            s.type = t;
+            document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            s.area = A[t][1];
+            renderAreas();
+            
+            // 根据房型设置默认器具数量
+            const presets = {
+                normal: { wash_basin: 1, shower: 1, kitchen_sink: 1 },
+                large: { wash_basin: 2, shower: 2, bathtub: 1, kitchen_sink: 1, dishwasher: 1, washer: 1 },
+                villa: { wash_basin: 3, shower: 3, bathtub: 2, kitchen_sink: 2, dishwasher: 1, washer: 2 }
+            };
+            s.fix = {...presets[t]};
+            renderFixtures();
+            renderParams();
+            updateEnergy();
+        }
+
+        function selectReturnPipe(has, el) {
+            s.hasReturnPipe = has;
+            document.querySelectorAll('.pill-grid')[0].querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            renderParams();
+        }
+
+        function selectMode(mode, el) {
+            s.mode = mode;
+            document.querySelectorAll('#mode-single, #mode-timer, #mode-always').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            updateEnergy();
+        }
+
+        function selectHeatSource(source, el) {
+            s.heatSource = source;
+            document.querySelectorAll('#heat-gas, #heat-air, #heat-electric').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            updateEnergy();
+        }
+
+        // ============================================
+        // Main Calculate Function
+        // ============================================
+        function calculate() {
+            const btn = document.querySelector('.submit-btn');
+            btn.classList.add('loading');
+            btn.textContent = '⚡ 计算中...';
+
+            setTimeout(() => {
+                let totalFixtures = 0;
+                Object.values(s.fix).forEach(c => { totalFixtures += c; });
+
+                if (!totalFixtures) {
+                    alert('请至少选择一个热水器具');
+                    btn.classList.remove('loading');
+                    btn.textContent = '🔍 一键智能选型';
+                    return;
+                }
+
+                const head = calcHead(s.type, s.area);
+                const pipeLen = calcPipeLength(s.type, s.area);
+                const flow = s.type === 'villa' ? 2.0 : 1.5; // Recommended circulation flow
+
+                // Match products
+                const matched = products.map(p => {
+                    let score = 0;
+
+                    // Head fit
+                    if (head <= p.head) score += 40;
+                    else score += Math.max(0, 40 - (head - p.head) / p.head * 40);
+
+                    // Flow fit
+                    if (flow <= p.flow) score += 30;
+                    else score += Math.max(0, 30 - (flow - p.flow) / p.flow * 30);
+
+                    // Type preference
+                    if (s.type === 'villa' && p.head >= 15) score += 15;
+                    if (s.type === 'normal' && p.price < 1000) score += 15;
+                    if (s.type === 'large' && p.head >= 14) score += 10;
+
+                    // WiFi bonus
+                    if (p.feat.some(f => f.includes('WiFi'))) score += 5;
+
+                    return { ...p, score };
+                }).sort((a, b) => b.score - a.score);
+
+                displayResults(head, pipeLen, flow, matched);
+
+                btn.classList.remove('loading');
+                btn.textContent = '🔍 一键智能选型';
+            }, 600);
+        }
+
+        // ============================================
+        // Display Results
+        // ============================================
+        function displayResults(head, pipeLen, flow, matched) {
+            document.getElementById('results').classList.add('show');
+
+            // Metrics
+            document.getElementById('metrics').innerHTML = `
+                <div class="metric-card">
+                    <div class="label">循环流量</div>
+                    <div class="value">${flow.toFixed(1)}</div>
+                    <div class="unit">m³/h</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">所需扬程</div>
+                    <div class="value">${head.toFixed(1)}</div>
+                    <div class="unit">m</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">管道长度（供水+回水）</div>
+                    <div class="value">${pipeLen.toFixed(0)}</div>
+                    <div class="unit">m</div>
+                </div>
+            `;
+
+            // Product cards
+            const badges = { hot: 'badge-hot', pro: 'badge-pro', value: 'badge-value' };
+            const bText = { hot: '智能推荐', pro: '旗舰之选', value: '高性价比' };
+
+            document.getElementById('productCards').innerHTML = matched.map((r, idx) => `
+                <div class="product-card">
+                    <div class="product-header">
+                        <div>
+                            <div class="product-name">${r.model}</div>
+                            <div class="product-desc">${r.desc}</div>
+                        </div>
+                        <div class="product-badge ${badges[r.tag]}">${bText[r.tag]}</div>
+                    </div>
+                    <div class="spec-grid">
+                        <div class="spec-item">
+                            <span class="spec-label">功率</span>
+                            <span class="spec-value">${r.power}W</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">扬程</span>
+                            <span class="spec-value">${r.head}m</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">流量</span>
+                            <span class="spec-value">${r.flow}m³/h</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">接口</span>
+                            <span class="spec-value">${r.port}</span>
+                        </div>
+                    </div>
+                    <div class="product-tags">
+                        ${r.feat.map(f => `<span class="product-tag">${f}</span>`).join('')}
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                        <span style="font-size:24px;font-weight:700;color:#FF4757;">¥${r.price}</span>
+                    </div>
+                    ${r.detail ? `
+                    <button class="detail-btn" onclick="this.nextElementSibling.classList.toggle('show'); this.querySelector('.arrow').textContent = this.nextElementSibling.classList.contains('show') ? '▲' : '▼'">
+                        <span>产品详情</span>
+                        <span class="arrow">▼</span>
+                    </button>
+                    <div class="detail-content">
+                        <div class="detail-card">${r.detail}</div>
+                    </div>
+                    ` : ''}
+                    <a href="${r.link}" class="buy-btn" target="_blank" rel="noopener">立即查看 →</a>
+                </div>
+            `).join('');
+
+            // Energy consumption
+            updateEnergy(pipeLen);
+
+            setTimeout(() => {
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        function updateEnergy(pipeLen = null) {
+            // 如果未提供pipeLen，从state获取或计算
+            if (pipeLen === null) {
+                pipeLen = getPipeLength();
+            }
+            const energy = calcEnergy(pipeLen, s.temp, s.mode);
+            const container = document.getElementById('energyResult');
+
+            // Heat source efficiency
+            let sourceLabel, costPerKwh;
+            switch(s.heatSource) {
+                case 'gas':
+                    sourceLabel = '燃气热水器';
+                    costPerKwh = 0.35; // ~3.5元/m³, 10kWh/m³, 90% efficiency
+                    break;
+                case 'air':
+                    sourceLabel = '空气能热泵';
+                    costPerKwh = 0.18; // COP ~3.5
+                    break;
+                case 'electric':
+                    sourceLabel = '电热水器';
+                    costPerKwh = 0.55; // ~0.55元/kWh
+                    break;
+            }
+
+            const modeLabel = {
+                'single': '单次循环（3次/天×15分钟）',
+                'timer': '定时循环（8小时/天）',
+                'always': '全天循环（24小时）'
+            };
+
+            const costLow = (energy.energy_insulated * costPerKwh * 30).toFixed(1);
+            const costHigh = (energy.energy_uninsulated * costPerKwh * 30).toFixed(1);
+
+            container.innerHTML = `
+                <div class="energy-card">
+                    <div class="energy-title">⚡ 每日能耗估算</div>
+                    <div class="energy-row">
+                        <span class="energy-label">运行模式</span>
+                        <span class="energy-value">${modeLabel[s.mode]}</span>
+                    </div>
+                    <div class="energy-row">
+                        <span class="energy-label">热源类型</span>
+                        <span class="energy-value">${sourceLabel}</span>
+                    </div>
+                    <div class="energy-row">
+                        <span class="energy-label">泵功率</span>
+                        <span class="energy-value">${energy.pumpPower}W</span>
+                    </div>
+                    <div class="energy-row">
+                        <span class="energy-label">供水管</span>
+                        <span class="energy-value">DN${energy.supplyDn} × ${energy.supplyLen.toFixed(0)}m</span>
+                    </div>
+                    <div class="energy-row">
+                        <span class="energy-label">回水管</span>
+                        <span class="energy-value">DN${energy.returnDn} × ${energy.returnLen.toFixed(0)}m</span>
+                    </div>
+                    <div class="energy-row">
+                        <span class="energy-label">管道散热（有保温）</span>
+                        <span class="energy-value">${energy.q_insulated.toFixed(0)}W</span>
+                    </div>
+                    <div class="energy-row">
+                        <span class="energy-label">管道散热（无保温）</span>
+                        <span class="energy-value">${energy.q_uninsulated.toFixed(0)}W</span>
+                    </div>
+                    <div class="energy-row">
+                        <span class="energy-label">日耗电量</span>
+                        <span class="energy-value">${energy.energy_insulated.toFixed(1)} ~ ${energy.energy_uninsulated.toFixed(1)} kWh</span>
+                    </div>
+                    <div class="energy-row">
+                        <span class="energy-label">月费用估算</span>
+                        <span class="energy-value" style="color:#FF4757;font-size:16px;">¥${costLow} ~ ¥${costHigh}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // Initialize
+        // ============================================
+        function init() {
+            renderAreas();
+            renderFixtures();
+            renderParams();
+            // Init slider gradient
+            const slider = document.getElementById('tempSlider');
+            const progress = ((42 - 35) / (60 - 35)) * 100;
+            slider.style.setProperty('--progress', progress + '%');
+        }
+
+        init();
+
+        // ============================================================
+        // MODULE 1: Internationalization (i18n)
+        // ============================================================
+        const LANG = {
+            zh: {
+                home: '首页', booster: '增压泵', circulation: '热水循环器', sewage: '污水提升',
+                title: '增压泵智能选型', subtitle: '基于 GB50015-2019 标准',
+                houseType: '选择户型', normal: '普通住宅', large: '大平层', villa: '别墅',
+                area: '房屋面积', residents: '居住人数', floors: '楼层数（含地下室）',
+                waterSupply: '供水情况', supplyHigh: '二次加压', supplyOld: '老旧小区', supplyTank: '水箱/水井',
+                fixtures: '卫生器具', required: '* 必选', equipment: '附属设备',
+                calcBtn: '🔍 一键智能选型', calcRunning: '⚡ 计算中...',
+                results: '选型结果', equivalent: '当量', flow: '流量', head: '扬程',
+                detail: '产品详情', buy: '立即查看', print: '🖨️ 打印/PDF',
+                hot: '爆品', premium: '高端静音', value: '性价比', pro: '旗舰优选',
+                disclaimer: '⚠️ 免责声明', noFixture: '请至少选择一个卫生器具',
+                exportResult: '📥 导出结果', exportCSV: '📥 导出CSV', exportPrint: '🖨️ 打印',
+                history: '📋 历史记录', clearHistory: '清空', applyHistory: '恢复选型',
+                noHistory: '暂无选型记录', manual: '📄 下载安装说明书',
+                exportTitle: 'Wilo选型结果', confirmClear: '确认清空所有历史记录？',
+                calcFirst: '请先进行选型',
+            },
+            en: {
+                home: 'Home', booster: 'Booster Pump', circulation: 'Circulator', sewage: 'Sewage',
+                title: 'Booster Pump Selector', subtitle: 'Based on GB50015-2019',
+                houseType: 'Layout', normal: 'Standard', large: 'Large Flat', villa: 'Villa',
+                area: 'Area', residents: 'Residents', floors: 'Floors',
+                waterSupply: 'Water Supply', supplyHigh: 'High-rise', supplyOld: 'Old Community', supplyTank: 'Tank/Well',
+                fixtures: 'Fixtures', required: '* Required', equipment: 'Equipment',
+                calcBtn: '🔍 Smart Match', calcRunning: '⚡ Calculating...',
+                results: 'Results', equivalent: 'Equiv', flow: 'Flow', head: 'Head',
+                detail: 'Details', buy: 'View', print: '🖨️ Print/PDF',
+                hot: 'Hot', premium: 'Premium Silent', value: 'Best Value', pro: 'Flagship',
+                disclaimer: '⚠️ Disclaimer', noFixture: 'Please select at least one fixture',
+                exportResult: '📥 Export Results', exportCSV: '📥 Export CSV', exportPrint: '🖨️ Print',
+                history: '📋 History', clearHistory: 'Clear', applyHistory: 'Apply',
+                noHistory: 'No history yet', manual: '📄 Manual',
+                exportTitle: 'Wilo_Selection_Result', confirmClear: 'Clear all history?',
+                calcFirst: 'Please calculate first',
+            }
+        };
+        let currentLang = localStorage.getItem('wilo-lang') || 'zh';
+        let _lastResults = null;
+
+        function switchLang(lang) {
+            currentLang = lang;
+            localStorage.setItem('wilo-lang', lang);
+            document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+            document.querySelector('#langZh').classList.toggle('active', lang === 'zh');
+            document.querySelector('#langEn').classList.toggle('active', lang === 'en');
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (LANG[lang][key]) el.textContent = LANG[lang][key];
+            });
+            const t = LANG[lang];
+            // Update header
+            document.querySelector('.header h1').textContent = t.title;
+            document.querySelector('.header p').textContent = t.subtitle;
+            document.querySelector('.submit-btn').textContent = t.calcBtn;
+            // Tab labels
+            const tabLinks = document.querySelectorAll('.tab-btn');
+            if (tabLinks.length >= 4) {
+                tabLinks[0].innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>' + t.home;
+                tabLinks[1].innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>' + t.booster;
+                tabLinks[2].innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>' + t.circulation;
+                tabLinks[3].innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px"><path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/></svg>' + t.sewage;
+            }
+            if (_lastResults) reRenderResults();
+        }
+
+        // ============================================================
+        // MODULE 2: Export Results (CSV)
+        // ============================================================
+        function exportResultsCSV() {
+            if (!_lastResults) { showToast(LANG[currentLang].calcFirst); return; }
+            const r = _lastResults;
+            let csv = '\\uFEFF';
+            csv += LANG[currentLang].exportTitle + '\\n\\n';
+            csv += LANG[currentLang].fixtures + ': ' + Object.entries(r.fixtures).map(([k,c]) =>{ let f=fixtures[k]; return f?f.name+':'+c:k+':'+c; }).join(', ') + '\\n';
+            csv += LANG[currentLang].flow + ',' + LANG[currentLang].head + ',' + LANG[currentLang].equivalent + '\\n';
+            csv += r.flow.toFixed(2) + ' m³/h,' + r.head.toFixed(0) + ' m,' + r.ng.toFixed(1) + ' Ng\\n\\n';
+            csv += LANG[currentLang].detail + '\\n';
+            csv += 'Model,Flow m³/h,Head m,Power kW,Noise\\n';
+            r.products.forEach(p => { csv += p.model + ',' + p.flow + ',' + p.head + ',' + p.power + ',' + p.noise + '\\n'; });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'Wilo_Selection_' + new Date().toISOString().slice(0,10) + '.csv';
+            a.click();
+            showToast('CSV ' + (currentLang === 'en' ? 'downloaded' : '已下载'));
+        }
+
+        // ============================================================
+        // MODULE 3: Calculation History
+        // ============================================================
+        const HIST_KEY = 'wilo_history';
+        const MAX_HIST = 10;
+
+        function saveHistory(params, results) {
+            const entry = {
+                id: Date.now(), time: new Date().toLocaleString(),
+                type: LANG[currentLang].booster, params, products: (results.products||[]).map(p=>p.model).join(', ')
+            };
+            let h = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+            h.unshift(entry);
+            if (h.length > MAX_HIST) h = h.slice(0, MAX_HIST);
+            localStorage.setItem(HIST_KEY, JSON.stringify(h));
+        }
+
+        function getHistory() { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); }
+
+        function clearHistory() {
+            if (!confirm(LANG[currentLang].confirmClear)) return;
+            localStorage.removeItem(HIST_KEY);
+            renderHistory();
+            showToast(LANG[currentLang].clearHistory + (currentLang==='en'?'ed':'完成'));
+        }
+
+        function applyHistoryEntry(entry) {
+            if (entry.params) {
+                const p = entry.params;
+                if (p.type) document.querySelector('.type-btn[onclick*="'+p.type+'"]')?.click();
+                if (p.area) { s.area = p.area; renderAreas(); }
+                if (p.fixtures) { s.fix = JSON.parse(JSON.stringify(p.fixtures)); renderFixtures(); }
+            }
+            toggleHistoryModal();
+            showToast(LANG[currentLang].applyHistory + (currentLang==='en'?'ed':''));
+        }
+
+        function toggleHistoryModal() {
+            const m = document.getElementById('historyModal');
+            const show = !m.classList.contains('show');
+            m.classList.toggle('show', show);
+            if (show) renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            const empty = document.getElementById('historyEmpty');
+            const h = getHistory();
+            if (!h.length) {
+                list.innerHTML = '<div class="history-empty">' + LANG[currentLang].noHistory + '</div>';
+                return;
+            }
+            list.innerHTML = h.map((item, idx) => '<div class="history-item"><div><div class="history-item-time">' + item.time + '</div><div class="history-item-desc">' + (item.products||'') + '</div></div><button class="history-apply-btn" onclick="applyHistoryEntry(getHistory()['+idx+'])">' + LANG[currentLang].applyHistory + '</button></div>').join('');
+        }
+
+        // ============================================================
+        // MODULE 4: Dynamic Manuals
+        // ============================================================
+        const MANUAL_MAP = {
+            'Wilo-HiMulti 1 WiFi': 'https://wilo.com/manuals/himulti-1-wifi.pdf',
+            'Wilo-HiMulti 1 Plus': 'https://wilo.com/manuals/himulti-1-plus.pdf',
+            'Wilo-HiMulti 1 Mini': 'https://wilo.com/manuals/himulti-1-mini.pdf',
+            'Wilo-iCOR Pro 4-46': 'https://wilo.com/manuals/icor-pro-4-46.pdf',
+            'Wilo-iCOR Pro 7-49': 'https://wilo.com/manuals/icor-pro-7-49.pdf',
+            'Wilo-Sky-38': 'https://wilo.com/manuals/sky-38.pdf',
+            'Wilo-Sky-52': 'https://wilo.com/manuals/sky-52.pdf',
+            'Wilo-Sky-65': 'https://wilo.com/manuals/sky-65.pdf',
+            'Wilo-Reno-30': 'https://wilo.com/manuals/reno-30.pdf',
+            'Wilo-Reno-25': 'https://wilo.com/manuals/reno-25.pdf',
+        };
+        function openManual(model) {
+            const url = MANUAL_MAP[model];
+            if (url) { window.open(url, '_blank'); }
+            else { showToast(currentLang === 'en' ? 'Manual not available' : '暂未提供该型号说明书'); }
+        }
+
+// ============================================================
+// MODULE 5: Enhanced displayResults - inject export, history, manual
+// ============================================================
+const __origDisplayResults = window.displayResults || function(){};
+window.displayResults = function(head, pipeLen, flow, matched) {
+    __origDisplayResults(head, pipeLen, flow, matched);
+    _lastResults = {
+        ng: flow, flow: flow, head: head,
+        products: (matched||[]).slice(0,3).map(r => ({
+            model: r.model || '', flow: r.flow || '', head: r.head || '',
+            power: r.power || '', noise: r.noise || ''
+        })),
+        fixtures: s.fix || {}, type: s.type || 'normal'
+    };
+    try { saveHistory({ type: s.type, area: s.area, fixtures: s.fix }, _lastResults); } catch(e){}
+
+    // Export row
+    var exportRow = document.getElementById('exportRow');
+    if (exportRow) {
+        var t = LANG[currentLang];
+        exportRow.innerHTML = '<button class="export-btn" onclick="exportResultsCSV()">📥 ' + t.exportCSV + '</button><button class="export-btn alt" onclick="window.print()">' + t.exportPrint + '</button><button class="export-btn gold" onclick="toggleHistoryModal()">📋 ' + t.history + '</button>';
+    }
+
+    // Manual buttons per product card
+    var cards = document.querySelectorAll('.product-card');
+    cards.forEach(function(card, idx) {
+        if (idx >= (matched||[]).slice(0,3).length) return;
+        var r = matched[idx];
+        var model = r.model || '';
+        if (MANUAL_MAP[model]) {
+            if (!card.querySelector('.manual-btn')) {
+                var btn = document.createElement('button');
+                btn.className = 'manual-btn';
+                btn.textContent = '📄 ' + LANG[currentLang].manual;
+                btn.onclick = function(){ openManual(model); };
+                var buyBtn = card.querySelector('.buy-btn');
+                if (buyBtn) buyBtn.parentNode.insertBefore(btn, buyBtn);
+            }
+        }
+    });
+};
+
+// ============================================================
+// MODULE 6: Apply saved language on load
+// ============================================================
+(function() {
+    var saved = localStorage.getItem('wilo-lang');
+    if (saved && saved !== 'zh') setTimeout(function(){ switchLang(saved); }, 100);
+})();

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="theme-color" content="#009B84">
+    <meta name="description" content="Wilo威乐水泵智能选型工具">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="Logo(1).png">
+    <title>Wilo 威乐水泵智能选型</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+    <style>
+        /* Home page specific styles */
+        .landing { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 16px; text-align: center; }
+        .landing-logo { height: 48px; margin-bottom: 16px; }
+        .landing-title { font-size: 32px; font-weight: 700; color: #FFF; margin-bottom: 8px; }
+        .landing-sub { font-size: 15px; color: #AEAEB2; margin-bottom: 40px; }
+        .category-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 720px; width: 100%; }
+        .category-card {
+            background: rgba(44,44,46,0.95); border-radius: 16px; padding: 32px 16px;
+            border: 1px solid rgba(255,255,255,0.06); cursor: pointer;
+            transition: all 0.2s; text-decoration: none; color: inherit;
+        }
+        .category-card:hover { background: rgba(58,58,60,0.95); transform: translateY(-2px); }
+        .category-card:active { transform: scale(0.97); }
+        .category-icon { width: 48px; height: 48px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; }
+        .category-icon img { width: 100%; height: 100%; object-fit: contain; }
+        .category-name { font-size: 16px; font-weight: 600; color: #FFF; margin-bottom: 4px; }
+        .category-desc { font-size: 12px; color: #8E8E93; }
+        .landing-footer { margin-top: 40px; font-size: 10px; color: #636366; text-align: center; }
+        
+        @media (max-width: 480px) {
+            .category-grid { grid-template-columns: 1fr; max-width: 320px; }
+            .landing-title { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="lang-toggle-container">
+        <button class="lang-btn active" id="langZh" onclick="switchLang('zh')">中文</button>
+        <button class="lang-btn" id="langEn" onclick="switchLang('en')">English</button>
+    </div>
+
+    <div class="landing">
+        <img src="Logo(1).png" alt="Wilo" class="landing-logo">
+        <h1 class="landing-title" data-i18n="homeTitle">Wilo 智能选型</h1>
+        <p class="landing-sub" data-i18n="homeSub">选择产品类别，开始智能匹配</p>
+        
+        <div class="category-grid">
+            <a href="index.html" class="category-card">
+                <div class="category-icon"><img src="booster_pump.svg" alt="Booster"></div>
+                <div class="category-name" data-i18n="booster">增压泵</div>
+                <div class="category-desc" data-i18n="boostDesc">水压不足 · 多点供水 · 全屋增压</div>
+            </a>
+            <a href="circulation.html" class="category-card">
+                <div class="category-icon"><img src="circulation_pump.svg" alt="Circulation"></div>
+                <div class="category-name" data-i18n="circulation">热水循环器</div>
+                <div class="category-desc" data-i18n="circDesc">即开即热 · 零冷水等待 · 节能舒适</div>
+            </a>
+            <a href="sewage.html" class="category-card">
+                <div class="category-icon">💧</div>
+                <div class="category-name" data-i18n="sewage">污水提升设备</div>
+                <div class="category-desc" data-i18n="sewDesc">地下室排水 · 卫生间厨房 · 智能选型</div>
+            </a>
+        </div>
+        
+        <div class="landing-footer">
+            <p data-i18n="disclaimer">⚠️ 免责声明：本选型工具仅供参考，实际选型需结合现场工况综合评估。</p>
+            <p style="margin-top:4px">&copy; 2026 Wilo. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+    
+    const LANG = {
+        zh: { homeTitle: 'Wilo 智能选型', homeSub: '选择产品类别，开始智能匹配',
+              booster: '增压泵', circulation: '热水循环器', sewage: '污水提升设备',
+              boostDesc: '水压不足 · 多点供水 · 全屋增压',
+              circDesc: '即开即热 · 零冷水等待 · 节能舒适',
+              sewDesc: '地下室排水 · 卫生间厨房 · 智能选型',
+              disclaimer: '⚠️ 免责声明：本选型工具仅供参考，实际选型需结合现场工况综合评估。' },
+        en: { homeTitle: 'Wilo Smart Selector', homeSub: 'Select product category to start',
+              booster: 'Booster Pump', circulation: 'Circulator', sewage: 'Sewage Lifting',
+              boostDesc: 'Low pressure · Multi-point · Whole house',
+              circDesc: 'Instant hot water · Zero wait · Energy saving',
+              sewDesc: 'Basement · Kitchen · Smart selection',
+              disclaimer: '⚠️ Disclaimer: For reference only. Consult a professional for actual selection.' }
+    };
+
+        zh: { homeTitle: 'Wilo 智能选型', homeSub: '选择产品类别，开始智能匹配',
+              booster: '增压泵', circulation: '热水循环器', sewage: '污水提升设备',
+              boostDesc: '水压不足 · 多点供水 · 全屋增压',
+              circDesc: '即开即热 · 零冷水等待 · 节能舒适',
+              sewDesc: '地下室排水 · 卫生间厨房 · 智能选型',
+              disclaimer: '⚠️ 免责声明：本选型工具仅供参考，实际选型需结合现场工况综合评估。' },
+        en: { homeTitle: 'Wilo Smart Selector', homeSub: 'Select product category to start',
+              booster: 'Booster Pump', circulation: 'Circulator', sewage: 'Sewage Lifting',
+              boostDesc: 'Low pressure · Multi-point · Whole house',
+              circDesc: 'Instant hot water · Zero wait · Energy saving',
+              sewDesc: 'Basement · Kitchen · Smart selection',
+              disclaimer: '⚠️ Disclaimer: For reference only. Consult a professional for actual selection.' }
+    };
+    let currentLang = localStorage.getItem('wilo-lang') || 'zh';
+    function switchLang(lang) {
+        currentLang = lang;
+        localStorage.setItem('wilo-lang', lang);
+        document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+        document.querySelector('#langZh').classList.toggle('active', lang === 'zh');
+        document.querySelector('#langEn').classList.toggle('active', lang === 'en');
+        document.querySelectorAll('[data-i18n]').forEach(function(el){
+            var k = el.getAttribute('data-i18n');
+            if (LANG[lang][k]) el.textContent = LANG[lang][k];
+        });
+    }
+    var saved = localStorage.getItem('wilo-lang');
+    if (saved && saved !== 'zh') setTimeout(function(){ switchLang(saved); }, 100);
+    </script>
+</body>
+</html>

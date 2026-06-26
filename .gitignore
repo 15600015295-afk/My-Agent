@@ -1,0 +1,5 @@
+# 只排除内部状态
+.openclaw/
+*.tmp
+*.log
+.DS_Store

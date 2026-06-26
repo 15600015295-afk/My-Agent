@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Wilo 污水提升设备选型</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+    <style>
+        /* sewage page overrides */
+
+        /* 场景卡片 - 2列 */
+        .scenario-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .scenario-card { background: rgba(58,58,60,0.5); border: 2px solid transparent; border-radius: 12px; padding: 14px 10px; text-align: center; cursor: pointer; transition: all 0.2s ease; }
+        .scenario-card:active { transform: scale(0.96); }
+        .scenario-card.active { background: rgba(0,155,132,0.15); border-color: #009B84; }
+        .scenario-card .icon { font-size: 28px; margin-bottom: 6px; }
+        .scenario-card .name { font-size: 13px; font-weight: 600; color: #FFFFFF; }
+        .scenario-card .desc { font-size: 10px; color: #AEAEB2; margin-top: 3px; }
+
+        /* 连接设备 - 2列 */
+        .fixture-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .fixture-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; background: rgba(58,58,60,0.5); border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+        .fixture-item.selected { background: rgba(0,155,132,0.12); border-color: rgba(0,155,132,0.3); }
+        .fixture-left { display: flex; align-items: center; gap: 6px; }
+        .fixture-icon { font-size: 18px; }
+        .fixture-name { font-size: 12px; color: #FFFFFF; font-weight: 500; }
+        .fixture-controls { display: flex; align-items: center; gap: 4px; }
+        .fixture-btn { width: 26px; height: 26px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); background: rgba(58,58,60,0.8); color: #FFFFFF; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .fixture-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .fixture-count { font-size: 14px; font-weight: 600; color: #FFFFFF; min-width: 16px; text-align: center; }
+
+        /* 扬程场景卡片 - 3列 */
+        .head-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .head-card { background: rgba(58,58,60,0.5); border: 2px solid transparent; border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; transition: all 0.2s ease; }
+        .head-card:active { transform: scale(0.96); }
+        .head-card.active { background: rgba(0,155,132,0.15); border-color: #009B84; }
+        .head-card .icon { font-size: 24px; margin-bottom: 4px; }
+        .head-card .name { font-size: 12px; font-weight: 600; color: #FFFFFF; }
+        .head-card .range { font-size: 10px; color: #AEAEB2; margin-top: 2px; }
+
+        /* 切割刀选项 */
+        .cutter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .cutter-card { background: rgba(58,58,60,0.5); border: 2px solid transparent; border-radius: 10px; padding: 12px; text-align: center; cursor: pointer; transition: all 0.2s ease; }
+        .cutter-card:active { transform: scale(0.96); }
+        .cutter-card.active { background: rgba(0,155,132,0.15); border-color: #009B84; }
+        .cutter-card .icon { font-size: 24px; margin-bottom: 4px; }
+        .cutter-card .name { font-size: 13px; font-weight: 600; color: #FFFFFF; }
+        .cutter-card .desc { font-size: 10px; color: #AEAEB2; margin-top: 2px; }
+
+        /* 参数汇总 */
+        .param-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .param-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(58,58,60,0.5); border-radius: 8px; }
+        .param-label { font-size: 13px; color: #AEAEB2; }
+        .param-value { font-size: 14px; font-weight: 600; color: #FFFFFF; }
+
+        /* 按钮 */
+        .submit-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #009B84 0%, #007A66 100%); border: none; border-radius: 12px; color: #FFFFFF; font-size: 17px; font-weight: 600; cursor: pointer; margin-top: 20px; transition: all 0.2s ease; }
+        .submit-btn:active { transform: scale(0.98); }
+        .submit-btn.loading { pointer-events: none; opacity: 0.85; }
+
+        /* 结果 */
+        .results { display: none; margin-top: 20px; }
+        .results.show { display: block; }
+        .metrics-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+        .metric-card { background: rgba(44,44,46,0.95); border-radius: 10px; padding: 14px; text-align: center; }
+        .metric-card .label { font-size: 12px; color: #AEAEB2; margin-bottom: 4px; }
+        .metric-card .value { font-size: 20px; font-weight: 700; color: #009B84; }
+        .metric-card .unit { font-size: 12px; color: #AEAEB2; }
+        .product-card { background: rgba(44,44,46,0.95); border-radius: 12px; padding: 16px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.06); }
+        .product-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .product-name { font-size: 16px; font-weight: 600; color: #FFFFFF; }
+        .product-desc { font-size: 12px; color: #AEAEB2; margin-top: 2px; }
+        .product-specs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
+        .spec-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .spec-label { font-size: 12px; color: #AEAEB2; }
+        .spec-value { font-size: 13px; font-weight: 600; color: #FFFFFF; }
+        .product-features { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+        .feature-tag { padding: 4px 10px; background: rgba(0,155,132,0.12); border-radius: 12px; font-size: 11px; color: #009B84; }
+        .buy-btn { display: block; width: 100%; padding: 12px; background: linear-gradient(135deg, #FF6B35 0%, #FF4757 100%); border: none; border-radius: 10px; color: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; }
+        .buy-btn:active { transform: scale(0.98); }
+        .badge { padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; }
+        .badge-hot { background: rgba(255,71,87,0.15); color: #FF4757; }
+        .badge-pro { background: rgba(0,155,132,0.15); color: #009B84; }
+        .badge-value { background: rgba(255,165,0,0.15); color: #FFA500; }
+        .footer { padding: 20px 0 40px; text-align: center; }
+        .footer p { font-size: 11px; color: #636366; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <div class="lang-toggle-container">
+        <button class="lang-btn active" id="langZh" onclick="switchLang('zh')">中文</button>
+        <button class="lang-btn" id="langEn" onclick="switchLang('en')">English</button>
+    </div>
+
+    <div class="container">
+        <!-- Category Tab Switcher -->
+        <div class="tab-switcher">
+            <a href="home.html" class="tab-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px;"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>首页</a>
+            <a href="index.html" class="tab-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px;"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>增压泵</a>
+            <a href="circulation.html" class="tab-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px;"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>热水循环器</a>
+            <a href="sewage.html" class="tab-btn active"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px;"><path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/></svg>污水提升</a>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <img src="Logo(1).png" alt="Wilo" class="logo-img">
+                <h1>污水提升设备选型</h1>
+                <p>根据您的使用场景，智能匹配最佳设备</p>
+                <div class="header-badge">
+                    <span>🔄</span>
+                    <span>智能选型</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 1: 使用场景 -->
+        <div class="section-title">
+            <span class="icon">🏠</span>
+            <h2>使用场景</h2>
+            <span class="required">*必选</span>
+        </div>
+        <div class="scenario-grid" id="scenarioGrid">
+            <div class="scenario-card active" onclick="selectScenario('bathroom', this)">
+                <div class="icon">🚿</div>
+                <div class="name">地下室卫生间</div>
+                <div class="desc">马桶+洗手盆+淋浴</div>
+            </div>
+            <div class="scenario-card" onclick="selectScenario('kitchen', this)">
+                <div class="icon">🍳</div>
+                <div class="name">地下室厨房</div>
+                <div class="desc">水槽+洗碗机</div>
+            </div>
+            <div class="scenario-card" onclick="selectScenario('renovation', this)">
+                <div class="icon">🔧</div>
+                <div class="name">新增卫生间</div>
+                <div class="desc">老房改造增加卫生间</div>
+            </div>
+            <div class="scenario-card" onclick="selectScenario('newDrain', this)">
+                <div class="icon">💧</div>
+                <div class="name">新增排水点</div>
+                <div class="desc">阳台洗衣/茶水间等</div>
+            </div>
+            <div class="scenario-card" onclick="selectScenario('laundry', this)">
+                <div class="icon">🧺</div>
+                <div class="name">洗衣房</div>
+                <div class="desc">洗衣机+拖把池</div>
+            </div>
+            <div class="scenario-card" onclick="selectScenario('multi', this)">
+                <div class="icon">🏗️</div>
+                <div class="name">多功能空间</div>
+                <div class="desc">卫生间+厨房+洗衣</div>
+            </div>
+        </div>
+
+        <!-- Step 2: 连接设备 -->
+        <div class="section-title">
+            <span class="icon">🔧</span>
+            <h2>连接设备</h2>
+            <span class="required">*至少选一个</span>
+        </div>
+        <div class="card">
+            <div class="fixture-grid" id="fixtureGrid">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Step 3: 排水场景 -->
+        <div class="section-title">
+            <span class="icon">📐</span>
+            <h2>排水场景</h2>
+        </div>
+        <div class="head-grid" id="headGrid">
+            <div class="head-card active" onclick="selectHead('same', this)">
+                <div class="icon">➡️</div>
+                <div class="name">同层排水</div>
+                <div class="range">1-3m</div>
+            </div>
+            <div class="head-card" onclick="selectHead('cross', this)">
+                <div class="icon">⬆️</div>
+                <div class="name">跨层提升</div>
+                <div class="range">3-6m</div>
+            </div>
+            <div class="head-card" onclick="selectHead('basement', this)">
+                <div class="icon">🔼</div>
+                <div class="name">地下室提升</div>
+                <div class="range">6-10m</div>
+            </div>
+            <div class="head-card" onclick="selectHead('deep', this)">
+                <div class="icon">⏫</div>
+                <div class="name">深层提升</div>
+                <div class="range">10-15m</div>
+            </div>
+        </div>
+
+        <!-- Step 4: 是否需要切割刀 -->
+        <div class="section-title">
+            <span class="icon">🔪</span>
+            <h2>切割刀需求</h2>
+            <span class="optional">*可选</span>
+        </div>
+        <div class="cutter-grid" id="cutterGrid">
+            <div class="cutter-card active" onclick="selectCutter('any', this)">
+                <div class="icon">🤷</div>
+                <div class="name">都可以</div>
+                <div class="desc">不特别要求</div>
+            </div>
+            <div class="cutter-card" onclick="selectCutter('need', this)">
+                <div class="icon">🔪</div>
+                <div class="name">需要切割刀</div>
+                <div class="desc">马桶/大颗粒污水</div>
+            </div>
+        </div>
+
+        <!-- 参数汇总 -->
+        <div class="section-title">
+            <span class="icon">📊</span>
+            <h2>工况参数</h2>
+        </div>
+        <div class="param-grid" id="paramGrid">
+            <!-- Rendered by JS -->
+        </div>
+
+        <!-- 选型按钮 -->
+        <button class="submit-btn" id="submitBtn" onclick="calculate()">
+            🔍 智能选型
+        </button>
+
+        <!-- 结果 -->
+        <div class="results" id="results">
+            <div class="metrics-row" id="metrics"></div>
+            <div id="productCards"></div>
+        </div>
+
+                <div id="exportRow" style="display:flex;gap:8px;margin-top:12px"></div>
+        <div class="history-modal" id="historyModal">
+            <div class="history-modal-content">
+                <div class="history-modal-header">
+                    <h3>📋 历史记录</h3>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-empty">暂无选型记录</div>
+                </div>
+            </div>
+        </div>
+        <!-- 免责声明 -->
+        <div class="footer">
+            <p style="font-size:11px;color:#AEAEB2;margin-bottom:8px;">⚠️ 免责声明</p>
+            <p style="font-size:10px;color:#636366;line-height:1.6;">
+                本选型工具仅供参考，不构成专业建议。<br>
+                实际选型需结合现场管路布局、污水成分、使用频率等因素综合评估。<br>
+                产品参数以官方技术手册为准。<br>
+                © 2026 Wilo. All rights reserved.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // Products Database - B2C Only
+        // ============================================
+        var products = [
+            {
+                model: "DrainLift MINI1 XXS",
+                series: "MINI1",
+                tag: "value",
+                tagText: "高性价比",
+                maxFlow: 5.5,
+                maxHead: 7,
+                inlets: 3,
+                toiletInlet: 0,
+                hasCutter: false,
+                power: 235,
+                noise: 48,
+                volume: 5.8,
+                size: "355×169×189",
+                weight: 4.2,
+                ip: "IP44",
+                temp: "0~40℃",
+                s3: "S3 15%",
+                desc: "小型空间首选 · 无马桶接口",
+                features: ["超静音48dB", "235W低功耗", "紧凑设计", "仅排灰水"],
+                link: "https://search.jd.com/Search?keyword=Wilo+DrainLift+MINI1+XXS&enc=utf-8"
+            },
+            {
+                model: "DrainLift MINI1 XS",
+                series: "MINI1",
+                tag: "hot",
+                tagText: "热销推荐",
+                maxFlow: 7.5,
+                maxHead: 8,
+                inlets: 3,
+                toiletInlet: 0,
+                hasCutter: false,
+                power: 320,
+                noise: 55,
+                volume: 15,
+                size: "471×281×190",
+                weight: 8.5,
+                ip: "IP44",
+                temp: "0~40℃",
+                s3: "S3 15%",
+                desc: "灰水处理主力 · 无马桶接口",
+                features: ["7.5m³/h大流量", "8m扬程", "15L大容量", "仅排灰水"],
+                link: "https://search.jd.com/Search?keyword=Wilo+DrainLift+MINI1+XS&enc=utf-8"
+            },
+            {
+                model: "DrainLift MINI1 XS/WC",
+                series: "MINI1",
+                tag: "hot",
+                tagText: "热销推荐",
+                maxFlow: 7.5,
+                maxHead: 8,
+                inlets: 3,
+                toiletInlet: 1,
+                hasCutter: true,
+                power: 370,
+                noise: 55,
+                volume: 15.5,
+                size: "471×281×298",
+                weight: 10,
+                ip: "IP44",
+                temp: "0~40℃",
+                s3: "S3 15%",
+                desc: "地下室卫生间首选 · 可接马桶",
+                features: ["可接马桶", "内置切割刀", "7.5m³/h", "8m扬程"],
+                link: "https://search.jd.com/Search?keyword=Wilo+DrainLift+MINI1+XS%2FWC&enc=utf-8"
+            },
+            {
+                model: "DrainLift MINI1 XS/WC-I",
+                series: "MINI1",
+                tag: "pro",
+                tagText: "旗舰优选",
+                maxFlow: 7.5,
+                maxHead: 8,
+                inlets: 3,
+                toiletInlet: 1,
+                hasCutter: true,
+                power: 370,
+                noise: 55,
+                volume: 15.5,
+                size: "565×281×190",
+                weight: 10.5,
+                ip: "IP44",
+                temp: "0~40℃",
+                s3: "S3 15%",
+                desc: "后排水马桶专用 · 可接马桶",
+                features: ["后排水设计", "内置切割刀", "7.5m³/h", "8m扬程"],
+                link: "https://search.jd.com/Search?keyword=Wilo+DrainLift+MINI1+XS%2FWC-I&enc=utf-8"
+            },
+            {
+                model: "DrainLift CX1",
+                series: "CX1",
+                tag: "pro",
+                tagText: "旗舰优选",
+                maxFlow: 22,
+                maxHead: 10,
+                inlets: 3,
+                toiletInlet: 1,
+                hasCutter: false,
+                power: 600,
+                noise: 55,
+                volume: 28,
+                usableVolume: 16,
+                size: "500×320×458",
+                weight: 22,
+                ip: "IP68",
+                temp: "0~40℃(65℃ 5min)",
+                s3: "S3 20%",
+                ballPassage: 40,
+                desc: "中高端全能 · 大流量大扬程",
+                features: ["22m³/h超大流量", "10m扬程", "IP68防水", "40mm通球"],
+                link: "https://search.jd.com/Search?keyword=Wilo+DrainLift+CX1&enc=utf-8"
+            },
+            {
+                model: "DrainLift SANI XS",
+                series: "SANI",
+                tag: "pro",
+                tagText: "旗舰优选",
+                maxFlow: 22,
+                maxHead: 12,
+                inlets: 3,
+                toiletInlet: 1,
+                hasCutter: false,
+                power: 750,
+                noise: 55,
+                volume: 28,
+                usableVolume: 16,
+                size: "500×320×458",
+                weight: 24,
+                ip: "IP68",
+                temp: "0~40℃(65℃ 5min)",
+                s3: "S3 20%",
+                ballPassage: 40,
+                desc: "顶级性能 · 商用级可靠性",
+                features: ["22m³/h超大流量", "12m超高扬程", "IP68防水", "EN12050认证"],
+                link: "https://search.jd.com/Search?keyword=Wilo+DrainLift+SANI+XS&enc=utf-8"
+            }
+        ];
+
+        // ============================================
+        // Fixtures Database
+        // ============================================
+        var fixtures = {
+            // GB50015-2019 表4.5.1 卫生器具排水流量、当量和排水管管径
+            toilet:     { name: "马桶",         emoji: "🚽", needCutter: true,  flow: 1.50, equiv: 4.50 }, // 大便器(冲洗水箱)
+            wash_basin: { name: "洗手盆",       emoji: "🚰", needCutter: false, flow: 0.10, equiv: 0.30 },
+            shower:     { name: "淋浴花洒",     emoji: "🚿", needCutter: false, flow: 0.15, equiv: 0.45 },
+            kitchen:    { name: "厨房水槽",     emoji: "🍳", needCutter: false, flow: 0.33, equiv: 1.00 }, // 洗涤盆
+            dishwasher: { name: "洗碗机",       emoji: "🍽️", needCutter: false, flow: 0.33, equiv: 1.00 }, // 按洗涤盆计
+            washer:     { name: "洗衣机",       emoji: "🧺", needCutter: false, flow: 0.50, equiv: 1.50 }, // 家用洗衣机
+            mop_pool:   { name: "拖把池",       emoji: "🪣", needCutter: false, flow: 0.33, equiv: 1.00 }, // 污水盆
+            tea_room:   { name: "茶水间",       emoji: "🍵", needCutter: false, flow: 0.10, equiv: 0.30 }, // 按洗手盆计
+        };
+
+        // ============================================
+        // Scenario Presets
+        // ============================================
+        var scenarioPresets = {
+            bathroom:   { toilet: 1, wash_basin: 1, shower: 1 },
+            kitchen:    { kitchen: 1, dishwasher: 1 },
+            renovation: { toilet: 1, wash_basin: 1, shower: 1 },
+            newDrain:   { washer: 1 },
+            laundry:    { washer: 1, mop_pool: 1 },
+            multi:      { toilet: 1, wash_basin: 1, shower: 1, kitchen: 1, washer: 1 },
+        };
+
+        // ============================================
+        // Head Ranges
+        // ============================================
+        var headRanges = {
+            same:     { min: 1, max: 3, label: "同层排水", desc: "阳台/同层新增" },
+            cross:    { min: 3, max: 6, label: "跨层提升", desc: "一层到二层" },
+            basement: { min: 6, max: 10, label: "地下室提升", desc: "地下到地面" },
+            deep:     { min: 10, max: 15, label: "深层提升", desc: "深层地下室" },
+        };
+
+        // ============================================
+        // State
+        // ============================================
+        var s = {
+            scenario: 'bathroom',
+            headType: 'same',
+            cutterPref: 'any',
+            fix: { toilet: 1, wash_basin: 1, shower: 1 },
+        };
+
+        // ============================================
+        // Interaction Functions
+        // ============================================
+        function selectScenario(type, el) {
+            s.scenario = type;
+            document.querySelectorAll('.scenario-card').forEach(function(b) { b.classList.remove('active'); });
+            el.classList.add('active');
+            s.fix = Object.assign({}, scenarioPresets[type]);
+            renderFixtures();
+            renderParams();
+        }
+
+        function selectHead(type, el) {
+            s.headType = type;
+            document.querySelectorAll('.head-card').forEach(function(b) { b.classList.remove('active'); });
+            el.classList.add('active');
+            renderParams();
+        }
+
+        function selectCutter(pref, el) {
+            s.cutterPref = pref;
+            document.querySelectorAll('.cutter-card').forEach(function(b) { b.classList.remove('active'); });
+            el.classList.add('active');
+            renderParams();
+        }
+
+        function renderFixtures() {
+            var grid = document.getElementById('fixtureGrid');
+            var html = '';
+            Object.keys(fixtures).forEach(function(k) {
+                var f = fixtures[k];
+                var count = s.fix[k] || 0;
+                html += '<div class="fixture-item ' + (count > 0 ? 'selected' : '') + '" onclick="togFix(\'' + k + '\')">';
+                html += '  <div class="fixture-left">';
+                html += '    <span class="fixture-icon">' + f.emoji + '</span>';
+                html += '    <span class="fixture-name">' + f.name + '</span>';
+                html += '  </div>';
+                html += '  <div class="fixture-controls">';
+                html += '    <button class="fixture-btn" onclick="event.stopPropagation();adj(\'' + k + '\',-1)"' + (count === 0 ? ' disabled' : '') + '>−</button>';
+                html += '    <span class="fixture-count">' + count + '</span>';
+                html += '    <button class="fixture-btn" onclick="event.stopPropagation();adj(\'' + k + '\',1)">+</button>';
+                html += '  </div>';
+                html += '</div>';
+            });
+            grid.innerHTML = html;
+        }
+
+        function togFix(k) {
+            if (!s.fix[k]) s.fix[k] = 1;
+            renderFixtures();
+            renderParams();
+        }
+
+        function adj(k, d) {
+            s.fix[k] = Math.max(0, Math.min(5, (s.fix[k] || 0) + d));
+            if (s.fix[k] === 0) delete s.fix[k];
+            renderFixtures();
+            renderParams();
+        }
+
+        function renderParams() {
+            var grid = document.getElementById('paramGrid');
+
+            // 计算总流量
+            var totalFlow = 0;
+            var hasToilet = false;
+            Object.keys(s.fix).forEach(function(k) {
+                if (s.fix[k] > 0 && fixtures[k]) {
+                    totalFlow += fixtures[k].flow * s.fix[k];
+                    if (fixtures[k].needCutter) hasToilet = true;
+                }
+            });
+
+            var hr = headRanges[s.headType];
+            var headMid = (hr.min + hr.max) / 2;
+
+            // 计算流量用于参数显示
+                var totalFlow = 0;
+                Object.keys(s.fix).forEach(function(k) {
+                    if (s.fix[k] > 0 && fixtures[k]) {
+                        totalFlow += fixtures[k].flow * s.fix[k];
+                    }
+                });
+                var totalFlowM3h = totalFlow * 3.6;
+
+                grid.innerHTML = '' +
+                '<div class="param-item"><span class="param-label">连接设备</span><span class="param-value">' + Object.keys(s.fix).length + '个</span></div>' +
+                '<div class="param-item"><span class="param-label">计算流量</span><span class="param-value">' + totalFlowM3h.toFixed(1) + 'm³/h</span></div>' +
+                '<div class="param-item"><span class="param-label">提升高度</span><span class="param-value">' + hr.label + '</span></div>' +
+                '<div class="param-item"><span class="param-label">切割刀</span><span class="param-value">' + (s.cutterPref === 'need' ? '需要' : '都可以') + '</span></div>';
+        }
+
+        // ============================================
+        // Main Calculation
+        // ============================================
+        function calculate() {
+            var btn = document.getElementById('submitBtn');
+            btn.classList.add('loading');
+            btn.textContent = '⚡ 计算中...';
+
+            setTimeout(function() {
+                // 检查是否有设备
+                var totalFixtures = 0;
+                Object.values(s.fix).forEach(function(c) { totalFixtures += c; });
+                if (!totalFixtures) {
+                    alert('请至少选择一个连接设备');
+                    btn.classList.remove('loading');
+                    btn.textContent = '🔍 智能选型';
+                    return;
+                }
+
+                // 计算流量：按器具排水流量累加（GB50015-2019 表4.5.1）
+                // B2C住宅场景：流量按器具累加即可，不需要设计秒流量公式
+                var totalFlow = 0;   // 总流量 L/s
+                var hasToilet = false;
+
+                Object.keys(s.fix).forEach(function(k) {
+                    if (s.fix[k] > 0 && fixtures[k]) {
+                        totalFlow += fixtures[k].flow * s.fix[k];
+                        if (fixtures[k].needCutter) hasToilet = true;
+                    }
+                });
+
+                var totalFlowM3h = totalFlow * 3.6; // L/s → m³/h
+
+                var hr = headRanges[s.headType];
+                var liftHeight = (hr.min + hr.max) / 2;
+                // 扬程 = 提升高度 + 流出水头(2.5m)
+                var requiredHead = liftHeight + 2.5;
+
+                // 产品匹配评分
+                var matched = products.map(function(p) {
+                    var score = 0;
+
+                    // 1. 马桶需求匹配
+                    if (hasToilet && !p.hasCutter && p.toiletInlet === 0) {
+                        score -= 200; // 不满足马桶需求
+                    }
+
+                    // 2. 切割刀偏好
+                    if (s.cutterPref === 'need') {
+                        if (p.hasCutter) score += 20;
+                        else score -= 50;
+                    }
+
+                    // 3. 流量匹配
+                    if (totalFlowM3h <= p.maxFlow) {
+                        score += 40;
+                    } else {
+                        score += Math.max(0, 40 - (totalFlowM3h - p.maxFlow) / p.maxFlow * 40);
+                    }
+
+                    // 4. 扬程匹配
+                    if (requiredHead <= p.maxHead) {
+                        score += 30;
+                    } else {
+                        score += Math.max(0, 30 - (requiredHead - p.maxHead) / p.maxHead * 30);
+                    }
+
+                    // 5. 场景偏好
+                    if (s.scenario === 'bathroom' && p.hasCutter) score += 15;
+                    if (s.scenario === 'renovation' && p.hasCutter) score += 10;
+                    if (s.scenario === 'kitchen' && !p.hasCutter && p.series === 'MINI1') score += 10;
+                    if (s.scenario === 'newDrain' && !p.hasCutter && p.series === 'MINI1') score += 15;
+                    if (s.scenario === 'laundry' && !p.hasCutter && p.series === 'MINI1') score += 10;
+                    if (s.scenario === 'multi' && p.maxFlow >= 15) score += 15;
+
+                    // 6. 噪音偏好
+                    if (p.noise <= 48) score += 5;
+
+                    // 7. 防水等级
+                    if (p.ip === 'IP68') score += 5;
+
+                    return { product: p, score: score };
+                }).sort(function(a, b) { return b.score - a.score; });
+
+                displayResults(requiredHead, totalFlowM3h, matched, hasToilet);
+
+                btn.classList.remove('loading');
+                btn.textContent = '🔍 智能选型';
+            }, 600);
+        }
+
+        function displayResults(requiredHead, totalFlowM3h, matched, hasToilet) {
+            document.getElementById('results').classList.add('show');
+
+            // 指标卡片
+            document.getElementById('metrics').innerHTML = '' +
+                '<div class="metric-card"><div class="label">计算流量</div><div class="value">' + totalFlowM3h.toFixed(1) + '</div><div class="unit">m³/h</div></div>' +
+                '<div class="metric-card"><div class="label">所需扬程</div><div class="value">' + requiredHead.toFixed(1) + '</div><div class="unit">m</div></div>';
+
+            // 产品卡片
+            var badges = { hot: 'badge-hot', pro: 'badge-pro', value: 'badge-value' };
+            var html = '';
+
+            matched.forEach(function(r, idx) {
+                var p = r.product;
+
+                // 跳过不满足马桶需求的产品
+                if (hasToilet && !p.hasCutter && p.toiletInlet === 0) return;
+
+                html += '<div class="product-card">';
+                html += '  <div class="product-header">';
+                html += '    <div>';
+                html += '      <div class="product-name">' + p.model + '</div>';
+                html += '      <div class="product-desc">' + p.desc + '</div>';
+                html += '    </div>';
+                html += '    <span class="badge ' + badges[p.tag] + '">' + p.tagText + '</span>';
+                html += '  </div>';
+
+                html += '  <div class="product-specs">';
+                html += '    <div class="spec-item"><span class="spec-label">最大流量</span><span class="spec-value">' + p.maxFlow + 'm³/h</span></div>';
+                html += '    <div class="spec-item"><span class="spec-label">最大扬程</span><span class="spec-value">' + p.maxHead + 'm</span></div>';
+                html += '    <div class="spec-item"><span class="spec-label">输入功率</span><span class="spec-value">' + p.power + 'W</span></div>';
+                html += '    <div class="spec-item"><span class="spec-label">噪音</span><span class="spec-value">' + p.noise + 'dB</span></div>';
+                html += '    <div class="spec-item"><span class="spec-label">容积</span><span class="spec-value">' + p.volume + 'L</span></div>';
+                html += '    <div class="spec-item"><span class="spec-label">防护等级</span><span class="spec-value">' + p.ip + '</span></div>';
+                html += '    <div class="spec-item"><span class="spec-label">尺寸</span><span class="spec-value">' + p.size + '</span></div>';
+                html += '    <div class="spec-item"><span class="spec-label">工作制</span><span class="spec-value">' + p.s3 + '</span></div>';
+                if (p.hasCutter) {
+                    html += '    <div class="spec-item"><span class="spec-label">切割刀</span><span class="spec-value" style="color:#009B84">✓ 有</span></div>';
+                }
+                if (p.ballPassage) {
+                    html += '    <div class="spec-item"><span class="spec-label">通球直径</span><span class="spec-value">' + p.ballPassage + 'mm</span></div>';
+                }
+                html += '  </div>';
+
+                html += '  <div class="product-features">';
+                p.features.forEach(function(f) {
+                    html += '    <span class="feature-tag">' + f + '</span>';
+                });
+                html += '  </div>';
+
+                html += '  <a class="buy-btn" href="' + p.link + '" target="_blank" rel="noopener">🛒 去京东购买</a>';
+                html += '</div>';
+            });
+
+            document.getElementById('productCards').innerHTML = html;
+
+            // 滚动到结果
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ============================================
+        // Init
+        // ============================================
+        function init() {
+            renderFixtures();
+            renderParams();
+        }
+
+        init();
+
+        // ============================================================
+        // MODULE 1: Internationalization (i18n)
+        // ============================================================
+        const LANG = {
+            zh: {
+                home: '首页', booster: '增压泵', circulation: '热水循环器', sewage: '污水提升',
+                title: '增压泵智能选型', subtitle: '基于 GB50015-2019 标准',
+                houseType: '选择户型', normal: '普通住宅', large: '大平层', villa: '别墅',
+                area: '房屋面积', residents: '居住人数', floors: '楼层数（含地下室）',
+                waterSupply: '供水情况', supplyHigh: '二次加压', supplyOld: '老旧小区', supplyTank: '水箱/水井',
+                fixtures: '卫生器具', required: '* 必选', equipment: '附属设备',
+                calcBtn: '🔍 一键智能选型', calcRunning: '⚡ 计算中...',
+                results: '选型结果', equivalent: '当量', flow: '流量', head: '扬程',
+                detail: '产品详情', buy: '立即查看', print: '🖨️ 打印/PDF',
+                hot: '爆品', premium: '高端静音', value: '性价比', pro: '旗舰优选',
+                disclaimer: '⚠️ 免责声明', noFixture: '请至少选择一个卫生器具',
+                exportResult: '📥 导出结果', exportCSV: '📥 导出CSV', exportPrint: '🖨️ 打印',
+                history: '📋 历史记录', clearHistory: '清空', applyHistory: '恢复选型',
+                noHistory: '暂无选型记录', manual: '📄 下载安装说明书',
+                exportTitle: 'Wilo选型结果', confirmClear: '确认清空所有历史记录？',
+                calcFirst: '请先进行选型',
+            },
+            en: {
+                home: 'Home', booster: 'Booster Pump', circulation: 'Circulator', sewage: 'Sewage',
+                title: 'Booster Pump Selector', subtitle: 'Based on GB50015-2019',
+                houseType: 'Layout', normal: 'Standard', large: 'Large Flat', villa: 'Villa',
+                area: 'Area', residents: 'Residents', floors: 'Floors',
+                waterSupply: 'Water Supply', supplyHigh: 'High-rise', supplyOld: 'Old Community', supplyTank: 'Tank/Well',
+                fixtures: 'Fixtures', required: '* Required', equipment: 'Equipment',
+                calcBtn: '🔍 Smart Match', calcRunning: '⚡ Calculating...',
+                results: 'Results', equivalent: 'Equiv', flow: 'Flow', head: 'Head',
+                detail: 'Details', buy: 'View', print: '🖨️ Print/PDF',
+                hot: 'Hot', premium: 'Premium Silent', value: 'Best Value', pro: 'Flagship',
+                disclaimer: '⚠️ Disclaimer', noFixture: 'Please select at least one fixture',
+                exportResult: '📥 Export Results', exportCSV: '📥 Export CSV', exportPrint: '🖨️ Print',
+                history: '📋 History', clearHistory: 'Clear', applyHistory: 'Apply',
+                noHistory: 'No history yet', manual: '📄 Manual',
+                exportTitle: 'Wilo_Selection_Result', confirmClear: 'Clear all history?',
+                calcFirst: 'Please calculate first',
+            }
+        };
+        let currentLang = localStorage.getItem('wilo-lang') || 'zh';
+        let _lastResults = null;
+
+        function switchLang(lang) {
+            currentLang = lang;
+            localStorage.setItem('wilo-lang', lang);
+            document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+            document.querySelector('#langZh').classList.toggle('active', lang === 'zh');
+            document.querySelector('#langEn').classList.toggle('active', lang === 'en');
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (LANG[lang][key]) el.textContent = LANG[lang][key];
+            });
+            const t = LANG[lang];
+            // Update header
+            document.querySelector('.header h1').textContent = t.title;
+            document.querySelector('.header p').textContent = t.subtitle;
+            document.querySelector('.submit-btn').textContent = t.calcBtn;
+            // Tab labels
+            const tabLinks = document.querySelectorAll('.tab-btn');
+            if (tabLinks.length >= 4) {
+                tabLinks[0].innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>' + t.home;
+                tabLinks[1].innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>' + t.booster;
+                tabLinks[2].innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>' + t.circulation;
+                tabLinks[3].innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px"><path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/></svg>' + t.sewage;
+            }
+            if (_lastResults) reRenderResults();
+        }
+
+        // ============================================================
+        // MODULE 2: Export Results (CSV)
+        // ============================================================
+        function exportResultsCSV() {
+            if (!_lastResults) { showToast(LANG[currentLang].calcFirst); return; }
+            const r = _lastResults;
+            let csv = '\\uFEFF';
+            csv += LANG[currentLang].exportTitle + '\\n\\n';
+            csv += LANG[currentLang].fixtures + ': ' + Object.entries(r.fixtures).map(([k,c]) =>{ let f=fixtures[k]; return f?f.name+':'+c:k+':'+c; }).join(', ') + '\\n';
+            csv += LANG[currentLang].flow + ',' + LANG[currentLang].head + ',' + LANG[currentLang].equivalent + '\\n';
+            csv += r.flow.toFixed(2) + ' m³/h,' + r.head.toFixed(0) + ' m,' + r.ng.toFixed(1) + ' Ng\\n\\n';
+            csv += LANG[currentLang].detail + '\\n';
+            csv += 'Model,Flow m³/h,Head m,Power kW,Noise\\n';
+            r.products.forEach(p => { csv += p.model + ',' + p.flow + ',' + p.head + ',' + p.power + ',' + p.noise + '\\n'; });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'Wilo_Selection_' + new Date().toISOString().slice(0,10) + '.csv';
+            a.click();
+            showToast('CSV ' + (currentLang === 'en' ? 'downloaded' : '已下载'));
+        }
+
+        // ============================================================
+        // MODULE 3: Calculation History
+        // ============================================================
+        const HIST_KEY = 'wilo_history';
+        const MAX_HIST = 10;
+
+        function saveHistory(params, results) {
+            const entry = {
+                id: Date.now(), time: new Date().toLocaleString(),
+                type: LANG[currentLang].booster, params, products: (results.products||[]).map(p=>p.model).join(', ')
+            };
+            let h = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+            h.unshift(entry);
+            if (h.length > MAX_HIST) h = h.slice(0, MAX_HIST);
+            localStorage.setItem(HIST_KEY, JSON.stringify(h));
+        }
+
+        function getHistory() { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); }
+
+        function clearHistory() {
+            if (!confirm(LANG[currentLang].confirmClear)) return;
+            localStorage.removeItem(HIST_KEY);
+            renderHistory();
+            showToast(LANG[currentLang].clearHistory + (currentLang==='en'?'ed':'完成'));
+        }
+
+        function applyHistoryEntry(entry) {
+            if (entry.params) {
+                const p = entry.params;
+                if (p.type) document.querySelector('.type-btn[onclick*="'+p.type+'"]')?.click();
+                if (p.area) { s.area = p.area; renderAreas(); }
+                if (p.fixtures) { s.fix = JSON.parse(JSON.stringify(p.fixtures)); renderFixtures(); }
+            }
+            toggleHistoryModal();
+            showToast(LANG[currentLang].applyHistory + (currentLang==='en'?'ed':''));
+        }
+
+        function toggleHistoryModal() {
+            const m = document.getElementById('historyModal');
+            const show = !m.classList.contains('show');
+            m.classList.toggle('show', show);
+            if (show) renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            const empty = document.getElementById('historyEmpty');
+            const h = getHistory();
+            if (!h.length) {
+                list.innerHTML = '<div class="history-empty">' + LANG[currentLang].noHistory + '</div>';
+                return;
+            }
+            list.innerHTML = h.map((item, idx) => '<div class="history-item"><div><div class="history-item-time">' + item.time + '</div><div class="history-item-desc">' + (item.products||'') + '</div></div><button class="history-apply-btn" onclick="applyHistoryEntry(getHistory()['+idx+'])">' + LANG[currentLang].applyHistory + '</button></div>').join('');
+        }
+
+        // ============================================================
+        // MODULE 4: Dynamic Manuals
+        // ============================================================
+        const MANUAL_MAP = {
+            'Wilo-HiMulti 1 WiFi': 'https://wilo.com/manuals/himulti-1-wifi.pdf',
+            'Wilo-HiMulti 1 Plus': 'https://wilo.com/manuals/himulti-1-plus.pdf',
+            'Wilo-HiMulti 1 Mini': 'https://wilo.com/manuals/himulti-1-mini.pdf',
+            'Wilo-iCOR Pro 4-46': 'https://wilo.com/manuals/icor-pro-4-46.pdf',
+            'Wilo-iCOR Pro 7-49': 'https://wilo.com/manuals/icor-pro-7-49.pdf',
+            'Wilo-Sky-38': 'https://wilo.com/manuals/sky-38.pdf',
+            'Wilo-Sky-52': 'https://wilo.com/manuals/sky-52.pdf',
+            'Wilo-Sky-65': 'https://wilo.com/manuals/sky-65.pdf',
+            'Wilo-Reno-30': 'https://wilo.com/manuals/reno-30.pdf',
+            'Wilo-Reno-25': 'https://wilo.com/manuals/reno-25.pdf',
+        };
+        function openManual(model) {
+            const url = MANUAL_MAP[model];
+            if (url) { window.open(url, '_blank'); }
+            else { showToast(currentLang === 'en' ? 'Manual not available' : '暂未提供该型号说明书'); }
+        }
+
+// ============================================================
+// MODULE 5: Enhanced displayResults - inject export, history, manual
+// ============================================================
+const __origDisplayResults = window.displayResults || function(){};
+window.displayResults = function(requiredHead, totalFlowM3h, matched, hasToilet) {
+    __origDisplayResults(requiredHead, totalFlowM3h, matched, hasToilet);
+    _lastResults = {
+        ng: totalFlowM3h, flow: totalFlowM3h, head: requiredHead,
+        products: (matched||[]).slice(0,3).map(function(r) {
+            var p = r.product || r;
+            return { model: p.model || '', flow: p.maxFlow || '', head: p.maxHead || '',
+                     power: p.power || '', noise: p.noise || '' };
+        }),
+        fixtures: s.fixtures || s.fix || {}, type: s.type || 'normal'
+    };
+    try { saveHistory({ type: s.type, fixtures: s.fixtures || s.fix }, _lastResults); } catch(e){}
+
+    // Export row
+    var exportRow = document.getElementById('exportRow');
+    if (exportRow) {
+        var t = LANG[currentLang];
+        exportRow.innerHTML = '<button class="export-btn" onclick="exportResultsCSV()">📥 ' + t.exportCSV + '</button><button class="export-btn alt" onclick="window.print()">' + t.exportPrint + '</button><button class="export-btn gold" onclick="toggleHistoryModal()">📋 ' + t.history + '</button>';
+    }
+
+    // Manual buttons per product card
+    var cards = document.querySelectorAll('.product-card');
+    cards.forEach(function(card, idx) {
+        if (idx >= (matched||[]).slice(0,3).length) return;
+        var r = matched[idx];
+        var p = r.product || r;
+        var model = p.model || '';
+        if (MANUAL_MAP[model]) {
+            if (!card.querySelector('.manual-btn')) {
+                var btn = document.createElement('button');
+                btn.className = 'manual-btn';
+                btn.textContent = '📄 ' + LANG[currentLang].manual;
+                btn.onclick = function(){ openManual(model); };
+                var buyBtn = card.querySelector('.buy-btn');
+                if (buyBtn) buyBtn.parentNode.insertBefore(btn, buyBtn);
+            }
+        }
+    });
+};
+
+// ============================================================
+// MODULE 6: Apply saved language on load
+// ============================================================
+(function() {
+    var saved = localStorage.getItem('wilo-lang');
+    if (saved && saved !== 'zh') setTimeout(function(){ switchLang(saved); }, 100);
+})();

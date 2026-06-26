@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="theme-color" content="#009B84">
+    <meta name="description" content="Wilo威乐水泵智能选型工具 - 增压泵 & 热水循环器">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="Logo(1).png">
+    <title>Wilo 威乐水泵智能选型</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modules.css">
+    <style>
+        /* Page-specific overrides only */
+        .tab-switcher-wrapper { margin-bottom: 0; }
+    </style>
+</head>
+<body>
+    <!-- Module 1: i18n Language Switch -->
+    <div class="lang-toggle-container">
+        <button class="lang-btn active" id="langZh" onclick="switchLang('zh')">中文</button>
+        <button class="lang-btn" id="langEn" onclick="switchLang('en')">English</button>
+    </div>
+
+    <div class="container">
+        <!-- Category Tab Switcher -->
+        <div class="tab-switcher">
+            <a href="home.html" class="tab-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px;"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>首页</a>
+            <a href="index.html" class="tab-btn active"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px;"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>增压泵</a>
+            <a href="circulation.html" class="tab-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px;"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>热水循环器</a>
+            <a href="sewage.html" class="tab-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px;"><path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/></svg>污水提升</a>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <img src="Logo(1).png" alt="Wilo" class="logo-img">
+                <h1>增压泵智能选型</h1>
+                <p>基于 GB50015-2019 标准</p>
+                <div class="header-badge">
+                    <span>⚡</span>
+                    <span>精准匹配</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 1: House Type -->
+        <div class="section-title">
+            <span class="icon">🏠</span>
+            <h2>选择户型</h2>
+        </div>
+        <div class="card">
+            <div class="type-selector">
+                <div class="type-btn active" onclick="selectType('normal', this)">
+                    <span class="icon">🏠</span>
+                    <span class="name">普通住宅</span>
+                    <span class="sub">80-240㎡</span>
+                </div>
+                <div class="type-btn" onclick="selectType('large', this)">
+                    <span class="icon">🏢</span>
+                    <span class="name">大平层</span>
+                    <span class="sub">160-500㎡</span>
+                </div>
+                <div class="type-btn" onclick="selectType('villa', this)">
+                    <span class="icon">🏛️</span>
+                    <span class="name">别墅</span>
+                    <span class="sub">220-1000㎡</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Area -->
+        <div class="section-title">
+            <span class="icon">📐</span>
+            <h2>房屋面积</h2>
+        </div>
+        <div class="card">
+            <div class="area-grid" id="areaGrid">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Step 3: Residents & Floors -->
+        <div class="card">
+            <div class="input-row">
+                <div class="input-group">
+                    <label>居住人数</label>
+                    <input type="number" id="residents" class="input-field" value="4" min="1" max="20" inputmode="numeric">
+                </div>
+                <div class="input-group hidden" id="floorCard">
+                    <label>楼层数（含地下室）</label>
+                    <input type="number" id="floors" class="input-field" value="3" min="1" max="10" inputmode="numeric">
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: Water Supply Scenario -->
+        <div class="section-title">
+            <span class="icon">🚰</span>
+            <h2>供水情况</h2>
+        </div>
+        <div class="card">
+            <div class="scenario-pills">
+                <div class="scenario-pill active" onclick="selectScenario('highrise', this)">
+                    <span class="icon">🏗️</span>
+                    <span class="name">二次加压</span>
+                    <span class="desc">高层住宅</span>
+                </div>
+                <div class="scenario-pill" onclick="selectScenario('old', this)">
+                    <span class="icon">🏚️</span>
+                    <span class="name">老旧小区</span>
+                    <span class="desc">市政直供</span>
+                </div>
+                <div class="scenario-pill" onclick="selectScenario('tank', this)">
+                    <span class="icon">🛢️</span>
+                    <span class="name">水箱/水井</span>
+                    <span class="desc">自建供水</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 5: Fixtures -->
+        <div class="section-title">
+            <span class="icon">🚿</span>
+            <h2>卫生器具</h2>
+            <span class="required">* 必选</span>
+        </div>
+        <div class="card">
+            <div class="fixture-grid" id="fixtureCard">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Step 6: Equipment -->
+        <div class="section-title">
+            <span class="icon">🔧</span>
+            <h2>附属设备</h2>
+            <span style="font-size:11px;color:var(--text-tertiary)">（选填，增加水头损失）</span>
+        </div>
+        <div class="card">
+            <div class="equipment-grid" id="equipmentGrid">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="submit-btn" onclick="calculate()">
+            🔍 一键智能选型
+        </button>
+
+        <!-- Results -->
+        <div class="results" id="results">
+            <div class="section-title">
+                <span class="icon">📊</span>
+                <h2 id="resultTitle" data-i18n="results">选型结果</h2>
+            </div>
+
+            <div class="metrics" id="metrics">
+                <!-- Rendered by JS -->
+            </div>
+
+            <div id="productCards">
+                <!-- Rendered by JS -->
+            </div>
+
+            <!-- Module 2+3+4: Export, History, Manual buttons (injected by JS) -->
+            <div id="exportRow"></div>
+
+            <!-- Detail toggle -->
+            <div id="detailSection"></div>
+        </div>
+
+        <!-- Module 3: History Modal -->
+        <div class="history-modal" id="historyModal">
+            <div class="history-modal-content">
+                <div class="history-modal-header">
+                    <h3 id="historyTitle" data-i18n="history">📋 历史记录</h3>
+                    <div style="display:flex;gap:8px;align-items:center">
+                        <button class="history-clear-btn" onclick="clearHistory()" id="clearHistoryBtn" data-i18n="clearHistory">清空</button>
+                        <button class="history-close-btn" onclick="toggleHistoryModal()">✕</button>
+                    </div>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-empty" id="historyEmpty" data-i18n="noHistory">暂无选型记录</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="footer">
+            <p style="font-size:11px;color:#AEAEB2;margin-bottom:8px;">⚠️ 免责声明</p>
+            <p style="font-size:10px;color:#C7C7CC;line-height:1.6;">
+                本选型工具仅供参考，不构成专业建议。<br>
+                实际选型需结合现场工况、管道布局等因素综合评估。<br>
+                产品参数以官方技术手册为准。<br>
+                © 2026 Wilo. All rights reserved.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // Mobile Optimization
+        // ============================================
+        (function() {
+            document.addEventListener('click', function(e) {
+                if (e.target.matches('button, .type-btn, .area-btn, .scenario-pill, .fixture-btn, .equipment-item, .buy-btn')) {
+                    if (navigator.vibrate) navigator.vibrate(10);
+                }
+            });
+        })();
+
+        // ============================================
+        // Products Database
+        // ============================================
+        const products = [
+            {
+                model: "Wilo-HiMulti 1 WiFi", rf: 2.0, mf: 4.2, rh: 32, mh: 40, pw: 0.55, noise: "≤58dB",
+                link: "https://search.jd.com/Search?keyword=Wilo+HiMulti+WiFi&enc=utf-8",
+                feat: ["WiFi智控", "变频恒压", "550W"],
+                desc: "电商爆款 · WiFi远程控制", tag: "hot",
+                for: ["normal","large","villa"],
+                w: { normal: 1.2, large: 1.4, villa: 1.1 },
+                detail: "• 无刷直流变频电机，高效节能\n• WiFi远程控制，手机随时调压\n• 自动恒压，多点用水不降压\n• 静音运行，≤58dB\n• 3年质保，全国联保"
+            },
+            {
+                model: "Wilo-HiMulti 1 Plus", rf: 2.0, mf: 4.2, rh: 32, mh: 42, pw: 0.55, noise: "≤58dB",
+                link: "https://search.jd.com/Search?keyword=Wilo+HiMulti+Plus&enc=utf-8",
+                feat: ["WiFi智控", "3年保修"],
+                desc: "线下高端款 · 3年质保", tag: "hot",
+                for: ["large","villa"],
+                w: { normal: 0.9, large: 1.2, villa: 1.3 },
+                detail: "• 无刷直流变频电机\n• WiFi远程控制\n• 自动恒压功能\n• 3年整机质保\n• 线下渠道专属"
+            },
+            {
+                model: "Wilo-HiMulti 1 Mini", rf: 2.0, mf: 4.0, rh: 22, mh: 32, pw: 0.37, noise: "≤58dB",
+                link: "https://search.jd.com/Search?keyword=Wilo+HiMulti+Mini&enc=utf-8",
+                feat: ["入门爆款", "性价比", "370W"],
+                desc: "入门爆款 · 高性价比", tag: "hot",
+                for: ["normal"],
+                w: { normal: 1.4, large: 0.8, villa: 0.5 },
+                detail: "• 370W小功率，节能省电\n• 体积小巧，安装便捷\n• 变频恒压，多点用水\n• 适合普通住宅增压"
+            },
+            {
+                model: "Wilo-iCOR Pro 4-46", rf: 2.0, mf: 4.0, rh: 30, mh: 46, pw: 0.74, noise: "静音",
+                link: "https://search.jd.com/Search?keyword=Wilo+iCOR+Pro&enc=utf-8",
+                feat: ["一体化机组", "变频恒压", "不锈钢304"],
+                desc: "一体化智能供水 · 别墅首选", tag: "pro",
+                for: ["villa"],
+                w: { normal: 0.7, large: 0.9, villa: 1.5 },
+                detail: "• 一体化智能供水机组\n• 不锈钢304水泵，耐腐蚀\n• 变频恒压，节能静音\n• 适合别墅、复式住宅\n• 专业安装，售后无忧"
+            },
+            {
+                model: "Wilo-iCOR Pro 7-49", rf: 3.5, mf: 7.0, rh: 35, mh: 49, pw: 0.98, noise: "静音",
+                link: "https://search.jd.com/Search?keyword=Wilo+iCOR+Pro&enc=utf-8",
+                feat: ["大流量", "一体化机组", "变频恒压"],
+                desc: "大流量智能供水 · 豪宅专享", tag: "pro",
+                for: ["villa"],
+                w: { normal: 0.6, large: 0.8, villa: 1.4 },
+                detail: "• 大流量7m³/h，多卫同时用水\n• 一体化智能供水机组\n• 变频恒压，高效节能\n• 适合豪宅、大别墅\n• 700W大功率，强劲稳定"
+            },
+            {
+                model: "Wilo-Sky-38", rf: 2.0, mf: 3.8, rh: 18, mh: 38, pw: 0.37, noise: "≤42dB",
+                link: "https://search.jd.com/Search?keyword=Wilo+Sky+38&enc=utf-8",
+                feat: ["超静音42dB", "水冷散热", "高端设计"],
+                desc: "高端静音 · 品质之选", tag: "premium",
+                for: ["normal","large"],
+                w: { normal: 1.1, large: 1.0, villa: 0.8 },
+                detail: "• 超静音42dB，图书馆级安静\n• 水冷散热技术，寿命更长\n• 高端工业设计，颜值在线\n• 370W节能功率\n• 适合对噪音敏感的用户"
+            },
+            {
+                model: "Wilo-Sky-52", rf: 2.0, mf: 4.5, rh: 22, mh: 52, pw: 0.55, noise: "≤44dB",
+                link: "https://search.jd.com/Search?keyword=Wilo+Sky+52&enc=utf-8",
+                feat: ["高扬程52m", "超静音44dB", "水冷散热"],
+                desc: "高端高扬程 · 复式/别墅", tag: "premium",
+                for: ["large","villa"],
+                w: { normal: 0.8, large: 1.1, villa: 1.0 },
+                detail: "• 高扬程52m，复式别墅无忧\n• 超静音44dB，安静舒适\n• 水冷散热，高效节能\n• 550W功率，强劲稳定\n• 适合复式、高层住宅"
+            },
+            {
+                model: "Wilo-Sky-65", rf: 2.5, mf: 5.5, rh: 25, mh: 65, pw: 0.75, noise: "≤46dB",
+                link: "https://search.jd.com/Search?keyword=Wilo+Sky+65&enc=utf-8",
+                feat: ["大流量", "高扬程65m", "别墅专用"],
+                desc: "旗舰静音 · 别墅专享", tag: "premium",
+                for: ["villa"],
+                w: { normal: 0.6, large: 0.9, villa: 1.2 },
+                detail: "• 大流量5.5m³/h\n• 高扬程65m，3层别墅无忧\n• 超静音46dB\n• 750W大功率\n• 旗舰级静音增压方案"
+            },
+            {
+                model: "Wilo-Reno-30", rf: 1.0, mf: 2.2, rh: 10, mh: 20, pw: 0.14, noise: "静音",
+                link: "https://search.jd.com/Search?keyword=Wilo+Reno+30&enc=utf-8",
+                feat: ["入门首选", "三档调速", "小巧轻便"],
+                desc: "性价比之选 · 普通住宅", tag: "value",
+                for: ["normal"],
+                w: { normal: 1.1, large: 0.6, villa: 0.4 },
+                detail: "• 140W超低功耗\n• 三档调速，灵活调节\n• 体积小巧，安装方便\n• 适合普通住宅基础增压\n• 经济实惠，品质保障"
+            },
+            {
+                model: "Wilo-Reno-25", rf: 1.0, mf: 1.8, rh: 10, mh: 18, pw: 0.12, noise: "静音",
+                link: "https://search.jd.com/Search?keyword=Wilo+Reno+25&enc=utf-8",
+                feat: ["经济实惠", "小巧轻便"],
+                desc: "经济入门 · 小户型首选", tag: "value",
+                for: ["normal"],
+                w: { normal: 1.0, large: 0.5, villa: 0.3 },
+                detail: "• 120W超低功耗\n• 小巧轻便，即插即用\n• 适合小户型基础增压\n• 经济实惠之选\n• Wilo德国品质保障"
+            }
+        ];
+
+        // ============================================
+        // Fixtures Database (GB50015-2019 当量)
+        // ============================================
+        const fixtures = {
+            wash_basin:  { name: "洗手盆",    N: 0.75, emoji: "🚰" },
+            shower:      { name: "淋浴花洒",  N: 0.75, emoji: "🚿" },
+            rain_shower: { name: "大花洒",    N: 1.0,  emoji: "💦" },
+            bathtub:     { name: "浴缸",      N: 1.5,  emoji: "🛁" },
+            toilet:      { name: "马桶",      N: 0.5,  emoji: "🚽" },
+            kitchen_sink:{ name: "厨房水槽",  N: 1.5,  emoji: "🍳" },
+            dishwasher:  { name: "洗碗机",    N: 1.0,  emoji: "🍽️" },
+            washer:      { name: "洗衣机",    N: 1.0,  emoji: "🧺" },
+            smart_toilet:{ name: "智能马桶",  N: 0.5,  emoji: "🤖" },
+            bidet:       { name: "净身盆",    N: 0.5,  emoji: "🪥" }
+        };
+
+        // ============================================
+        // Equipment Database
+        // ============================================
+        const equipmentList = [
+            { id: "prefilter", name: "前置过滤器", loss: 1.5, emoji: "🔧" },
+            { id: "purifier",  name: "中央净水",  loss: 4,   emoji: "💧" },
+            { id: "softener",  name: "中央软水",  loss: 4,   emoji: "🧴" },
+            { id: "heater",    name: "热水器",    loss: 2,   emoji: "🔥" }
+        ];
+
+        // ============================================
+        // Constants
+        // ============================================
+        const Q = {
+            normal: { q0: 200, kh: 2.3 },
+            large:  { q0: 280, kh: 2.0 },
+            villa:  { q0: 350, kh: 1.8 }
+        };
+
+        const A = {
+            normal: [80, 120, 180, 240],
+            large:  [160, 240, 300, 500],
+            villa:  [220, 360, 500, 1000]
+        };
+
+        const P = {
+            normal: {
+                area: 120, res: 4, sc: "highrise",
+                fix: { wash_basin: 1, shower: 1, toilet: 1, kitchen_sink: 1, washer: 1 }
+            },
+            large: {
+                area: 240, res: 6, sc: "highrise",
+                fix: { wash_basin: 3, shower: 2, rain_shower: 1, bathtub: 1, toilet: 2, kitchen_sink: 1, dishwasher: 1, washer: 1 }
+            },
+            villa: {
+                area: 360, fl: 3, res: 8, sc: "tank",
+                fix: { wash_basin: 4, shower: 3, rain_shower: 2, bathtub: 2, toilet: 4, kitchen_sink: 2, dishwasher: 1, washer: 2, bidet: 2 }
+            }
+        };
+
+        // ============================================
+        // State
+        // ============================================
+        let s = { fix: {}, area: 120, type: "normal", sc: "highrise", eq: {} };
+
+        // ============================================
+        // GB50015-2019 Appendix C Data
+        // ============================================
+        const APPENDIX_C = {
+            1.0: {5:[16.3,0.16],10:[11.8,0.24],15:[9.8,0.29],20:[8.6,0.34],25:[7.8,0.39],30:[7.2,0.43],40:[6.3,0.50],50:[5.7,0.57],60:[5.3,0.63],70:[4.9,0.69],80:[4.6,0.74],90:[4.4,0.79],100:[4.2,0.84],120:[3.9,0.93],140:[3.6,1.01],160:[3.4,1.09],180:[3.3,1.17],200:[3.1,1.25],250:[2.9,1.43],300:[2.7,1.61]},
+            1.5: {5:[20.3,0.20],10:[14.7,0.29],15:[12.1,0.36],20:[10.6,0.43],25:[9.6,0.48],30:[8.9,0.53],40:[7.8,0.62],50:[7.0,0.70],60:[6.5,0.78],70:[6.0,0.84],80:[5.7,0.91],90:[5.4,0.97],100:[5.1,1.03],120:[4.8,1.15],140:[4.5,1.25],160:[4.2,1.35],180:[4.0,1.45],200:[3.9,1.55],250:[3.6,1.78],300:[3.3,2.00]},
+            2.0: {5:[29.3,0.29],10:[21.8,0.44],15:[18.5,0.56],20:[16.5,0.66],25:[15.1,0.76],30:[14.1,0.85],40:[12.6,1.01],50:[11.6,1.16],60:[10.8,1.30],70:[10.2,1.42],80:[9.7,1.55],90:[9.2,1.66],100:[8.9,1.78],120:[8.3,1.99],140:[7.8,2.19],160:[7.4,2.38],180:[7.1,2.55],200:[6.8,2.72],250:[6.3,3.14],300:[5.9,3.52]},
+            2.5: {5:[26.7,0.27],10:[19.3,0.39],15:[15.9,0.48],20:[13.9,0.56],25:[12.6,0.63],30:[11.6,0.70],40:[10.2,0.82],50:[9.2,0.92],60:[8.5,1.02],70:[7.9,1.11],80:[7.5,1.20],90:[7.1,1.27],100:[6.7,1.35],120:[6.2,1.49],140:[5.8,1.63],160:[5.5,1.76],180:[5.2,1.88],200:[5.0,2.00],250:[4.6,2.30],300:[4.3,2.58]},
+            3.0: {5:[29.3,0.29],10:[21.2,0.42],15:[17.5,0.53],20:[15.3,0.61],25:[13.8,0.69],30:[12.7,0.76],40:[11.2,0.89],50:[10.1,1.01],60:[9.3,1.12],70:[8.7,1.22],80:[8.2,1.31],90:[7.8,1.40],100:[7.4,1.48],120:[6.8,1.64],140:[6.4,1.79],160:[6.0,1.93],180:[5.7,2.06],200:[5.5,2.19],250:[5.1,2.52],300:[4.7,2.83]},
+            3.5: {5:[31.7,0.32],10:[22.9,0.46],15:[18.9,0.57],20:[16.5,0.66],25:[14.9,0.75],30:[13.7,0.82],40:[12.1,0.97],50:[10.9,1.09],60:[10.0,1.20],70:[9.4,1.31],80:[8.8,1.41],90:[8.4,1.51],100:[8.0,1.60],120:[7.3,1.76],140:[6.8,1.91],160:[6.4,2.06],180:[6.1,2.20],200:[5.8,2.33],250:[5.4,2.68],300:[5.0,3.01]},
+            4.0: {5:[33.9,0.34],10:[24.5,0.49],15:[20.2,0.61],20:[17.7,0.71],25:[16.0,0.80],30:[14.7,0.88],40:[12.9,1.03],50:[11.7,1.17],60:[10.7,1.29],70:[10.0,1.40],80:[9.4,1.51],90:[8.9,1.61],100:[8.5,1.70],120:[7.8,1.88],140:[7.2,2.03],160:[6.8,2.18],180:[6.4,2.32],200:[6.1,2.45],250:[5.7,2.83],300:[5.3,3.18]},
+            5.0: {5:[37.8,0.38],10:[27.3,0.55],15:[22.5,0.68],20:[19.7,0.79],25:[17.8,0.89],30:[16.4,0.98],40:[14.4,1.15],50:[13.0,1.30],60:[12.0,1.44],70:[11.2,1.57],80:[10.5,1.68],90:[10.0,1.80],100:[9.5,1.90],120:[8.7,2.09],140:[8.1,2.27],160:[7.6,2.44],180:[7.2,2.60],200:[6.9,2.75],250:[6.3,3.17],300:[5.9,3.55]},
+            6.0: {5:[41.3,0.41],10:[29.8,0.60],15:[24.6,0.74],20:[21.5,0.86],25:[19.4,0.97],30:[17.8,1.07],40:[15.6,1.25],50:[14.1,1.41],60:[13.0,1.56],70:[12.1,1.70],80:[11.4,1.83],90:[10.8,1.95],100:[10.3,2.06],120:[9.4,2.27],140:[8.7,2.46],160:[8.2,2.64],180:[7.7,2.81],200:[7.4,2.96],250:[6.7,3.40],300:[6.2,3.81]},
+            7.0: {5:[44.6,0.45],10:[32.1,0.64],15:[26.5,0.80],20:[23.2,0.93],25:[20.9,1.05],30:[19.2,1.15],40:[16.8,1.34],50:[15.2,1.52],60:[14.0,1.68],70:[13.0,1.82],80:[12.3,1.96],90:[11.6,2.09],100:[11.1,2.21],120:[10.1,2.43],140:[9.4,2.63],160:[8.8,2.82],180:[8.3,2.99],200:[7.9,3.15],250:[7.1,3.58],300:[6.6,3.97]},
+            8.0: {5:[47.6,0.48],10:[34.2,0.68],15:[28.3,0.85],20:[24.8,0.99],25:[22.3,1.12],30:[20.5,1.23],40:[17.9,1.43],50:[16.2,1.62],60:[14.9,1.79],70:[13.9,1.95],80:[13.1,2.09],90:[12.4,2.23],100:[11.8,2.36],120:[10.7,2.58],140:[9.9,2.78],160:[9.3,2.97],180:[8.7,3.15],200:[8.3,3.31],250:[7.5,3.76],300:[7.0,4.17]}
+        };
+
+        // ============================================
+        // Appendix C Bilinear Interpolation
+        // ============================================
+        function getFlowFromAppendixC(u0, N) {
+            const u0Keys = Object.keys(APPENDIX_C).map(Number).sort((a, b) => a - b);
+            let u0L = u0Keys[0], u0U = u0Keys[0], rU0 = 0;
+
+            if (u0 <= u0Keys[0]) {
+                u0L = u0U = u0Keys[0]; rU0 = 0;
+            } else if (u0 >= u0Keys[u0Keys.length - 1]) {
+                u0L = u0U = u0Keys[u0Keys.length - 1]; rU0 = 0;
+            } else {
+                for (let i = 0; i < u0Keys.length - 1; i++) {
+                    if (u0 >= u0Keys[i] && u0 <= u0Keys[i + 1]) {
+                        u0L = u0Keys[i]; u0U = u0Keys[i + 1];
+                        rU0 = (u0 - u0L) / (u0U - u0L);
+                        break;
+                    }
+                }
+            }
+
+            const tableL = APPENDIX_C[u0L];
+            const tableU = APPENDIX_C[u0U];
+            const nKeys = Object.keys(tableL).map(Number).sort((a, b) => a - b);
+            let nL = nKeys[0], nU = nKeys[0], rN = 0;
+
+            if (N <= nKeys[0]) {
+                nL = nU = nKeys[0]; rN = 0;
+            } else if (N >= nKeys[nKeys.length - 1]) {
+                nL = nU = nKeys[nKeys.length - 1]; rN = 0;
+            } else {
+                for (let i = 0; i < nKeys.length - 1; i++) {
+                    if (N >= nKeys[i] && N <= nKeys[i + 1]) {
+                        nL = nKeys[i]; nU = nKeys[i + 1];
+                        rN = (N - nL) / (nU - nL);
+                        break;
+                    }
+                }
+            }
+
+            const qgL = tableL[nL][1] + rN * (tableL[nU][1] - tableL[nL][1]);
+            const qgU = tableU[nL][1] + rN * (tableU[nU][1] - tableU[nL][1]);
+            return qgL + rU0 * (qgU - qgL);
+        }
+
+        // ============================================
+        // Calculate Design Flow
+        // ============================================
+        function calcF(ng, t, m) {
+            const { q0, kh } = Q[t];
+            let u0 = (q0 * m * kh) / (0.2 * ng * 24 * 3600) * 100;
+            if (u0 < 1.0) u0 = 1.0;
+            if (u0 > 8.0) u0 = 8.0;
+            const qg = getFlowFromAppendixC(u0, ng);
+            return { qg, u0, q0, kh, m };
+        }
+
+        // ============================================
+        // Calculate Required Head
+        // ============================================
+        function calcH() {
+            const r = 22, d = 3;
+            let sf = 0, p = 0, eq = 0, h = 0, o = 2;
+
+            Object.entries(s.eq).forEach(([id, v]) => {
+                if (v) {
+                    const e = equipmentList.find(x => x.id === id);
+                    if (e) eq += e.loss;
+                }
+            });
+
+            const t = d + eq;
+
+            if (s.type === 'normal' || s.type === 'large') {
+                if (s.sc === 'highrise') { sf = 23; p = 1; }
+                else if (s.sc === 'old') { sf = 13; p = 2; }
+                else { sf = 0; p = 2; }
+            } else {
+                h = 3.5 + ((parseInt(document.getElementById('floors').value) || 3) - 1) * 3;
+                p = 3;
+                if (s.sc === 'highrise') sf = 23;
+                else if (s.sc === 'old') sf = 13;
+                else sf = 0;
+            }
+
+            return { H: Math.max(5, r + h - sf + p + t + o), r, sf, p, t, h, o };
+        }
+
+        // ============================================
+        // Scoring Algorithm
+        // ============================================
+        function score(p, f, h, t) {
+            let tech = 0;
+            if (f >= p.rf && f <= p.mf) tech = 90;
+            else if (f < p.rf) tech = Math.max(0, 90 - (p.rf - f) / p.rf * 100);
+            else tech = Math.max(0, 90 - (f - p.mf) / p.mf * 100);
+
+            if (h >= p.rh && h <= p.mh) tech = (tech + 90) / 2;
+            else if (h < p.rh) tech = (tech + Math.max(0, 90 - (p.rh - h) / p.rh * 100)) / 2;
+            else tech = (tech + Math.max(0, 90 - (h - p.mh) / p.mh * 100)) / 2;
+
+            let biz = 70;
+            if (p.for.includes(t)) biz += 20;
+            biz *= p.w[t] || 1.0;
+
+            let ux = 80;
+            if (p.noise.includes('42')) ux = 95;
+            else if (p.noise.includes('44')) ux = 90;
+            else if (p.noise.includes('46')) ux = 85;
+            if (p.feat.includes('WiFi智控')) ux += 5;
+            if (p.feat.includes('一体化机组')) ux += 3;
+
+            return Math.round(tech * 0.45 + biz * 0.35 + ux * 0.2);
+        }
+
+        // ============================================
+        // Render Functions
+        // ============================================
+        function renderAreas() {
+            const grid = document.getElementById('areaGrid');
+            grid.innerHTML = A[s.type].map(a => `
+                <div class="area-btn ${a === s.area ? 'active' : ''}" onclick="selArea(${a})">
+                    ${a}㎡
+                </div>
+            `).join('');
+        }
+
+        function renderFixtures() {
+            const grid = document.getElementById('fixtureCard');
+            grid.innerHTML = Object.entries(fixtures).map(([k, f]) => `
+                <div class="fixture-item ${s.fix[k] ? 'selected' : ''}" onclick="togFix('${k}')">
+                    <div class="fixture-left">
+                        <span class="fixture-icon">${f.emoji}</span>
+                        <span class="fixture-name">${f.name}</span>
+                    </div>
+                    <div class="fixture-controls">
+                        <button class="fixture-btn" onclick="event.stopPropagation(); adj('${k}', -1)" ${!s.fix[k] ? 'disabled' : ''}>−</button>
+                        <span class="fixture-count" id="f-${k}">${s.fix[k] || 0}</span>
+                        <button class="fixture-btn" onclick="event.stopPropagation(); adj('${k}', 1)">+</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderEq() {
+            const grid = document.getElementById('equipmentGrid');
+            grid.innerHTML = equipmentList.map(e => `
+                <div class="equipment-item ${s.eq[e.id] ? 'selected' : ''}" onclick="togEq('${e.id}')">
+                    <span class="check">✓</span>
+                    <span class="name">${e.name}</span>
+                    <span class="loss">+${e.loss}m</span>
+                </div>
+            `).join('');
+        }
+
+        // ============================================
+        // Interaction Handlers
+        // ============================================
+        function togFix(k) {
+            if (!s.fix[k]) s.fix[k] = 1;
+            renderFixtures();
+        }
+
+        function adj(k, d) {
+            s.fix[k] = Math.max(0, Math.min(10, (s.fix[k] || 0) + d));
+            if (s.fix[k] === 0) delete s.fix[k];
+            renderFixtures();
+        }
+
+        function togEq(id) {
+            s.eq[id] = !s.eq[id];
+            renderEq();
+        }
+
+        function selArea(a) {
+            s.area = a;
+            renderAreas();
+        }
+
+        function selectType(t, el) {
+            s.type = t;
+            document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('floorCard').classList.toggle('hidden', t !== 'villa');
+            document.getElementById('floorCard').classList.toggle('show', t === 'villa');
+            s.area = A[t][1];
+            renderAreas();
+            loadPreset(t);
+        }
+
+        function selectScenario(sc, el) {
+            s.sc = sc;
+            document.querySelectorAll('.scenario-pill').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function loadPreset(k) {
+            const p = P[k];
+            if (!p) return;
+            s.fix = { ...p.fix };
+            document.getElementById('residents').value = p.res;
+            if (p.fl) document.getElementById('floors').value = p.fl;
+            if (p.sc) {
+                s.sc = p.sc;
+                document.querySelectorAll('.scenario-pill').forEach(pill => {
+                    const name = pill.querySelector('.name').textContent;
+                    if ((s.sc === 'highrise' && name.includes('二次')) ||
+                        (s.sc === 'old' && name.includes('老旧')) ||
+                        (s.sc === 'tank' && name.includes('水箱'))) {
+                        pill.classList.add('active');
+                    } else {
+                        pill.classList.remove('active');
+                    }
+                });
+            }
+            renderFixtures();
+        }
+
+        // ============================================
+        // Main Calculate Function
+        // ============================================
+        function calculate() {
+            const btn = document.querySelector('.submit-btn');
+            btn.classList.add('loading');
+            btn.textContent = '⚡ 计算中...';
+
+            setTimeout(() => {
+                const m = parseInt(document.getElementById('residents').value) || 4;
+                let ng = 0;
+                Object.entries(s.fix).forEach(([k, c]) => {
+                    if (c > 0 && fixtures[k]) ng += fixtures[k].N * c;
+                });
+
+                if (!ng) {
+                    alert('请至少选择一个卫生器具');
+                    btn.classList.remove('loading');
+                    btn.textContent = '🔍 一键智能选型';
+                    return;
+                }
+
+                const fr = calcF(ng, s.type, m);
+                const hr = calcH();
+                const flow = fr.qg * 3.6;
+
+                const matched = products.map(p => ({
+                    ...p,
+                    score: score(p, flow, hr.H, s.type)
+                })).sort((a, b) => b.score - a.score);
+
+                display(ng, flow, hr.H, matched, { fr, hr });
+
+                btn.classList.remove('loading');
+                btn.textContent = '🔍 一键智能选型';
+            }, 600);
+        }
+
+        // ============================================
+        // Display Results
+        // ============================================
+        function display(ng, flow, head, m, p) {
+            document.getElementById('results').classList.add('show');
+
+            document.getElementById('metrics').innerHTML = `
+                <div class="metric-card">
+                    <div class="label">当量</div>
+                    <div class="value">${ng.toFixed(1)}</div>
+                    <div class="unit">Ng</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">流量</div>
+                    <div class="value">${flow.toFixed(2)}</div>
+                    <div class="unit">m³/h</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">扬程</div>
+                    <div class="value">${head.toFixed(0)}</div>
+                    <div class="unit">m</div>
+                </div>`;
+
+            const badges = { hot: 'badge-hot', premium: 'badge-premium', value: 'badge-value', pro: 'badge-pro' };
+            const bText = { hot: '爆品', premium: '高端静音', value: '性价比', pro: '旗舰优选' };
+
+            document.getElementById('productCards').innerHTML = m.slice(0, 3).map((r, idx) => `
+                <div class="product-card">
+                    <div class="product-header">
+                        <div>
+                            <div class="product-name">${r.model}</div>
+                            <div class="product-desc">${r.desc}</div>
+                        </div>
+                        <div class="product-badge ${badges[r.tag]}">${bText[r.tag]}</div>
+                    </div>
+                    <div class="spec-grid">
+                        <div class="spec-item">
+                            <span class="spec-label">流量</span>
+                            <span class="spec-value">${r.rf}-${r.mf}</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">扬程</span>
+                            <span class="spec-value">${r.rh}-${r.mh}m</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">功率</span>
+                            <span class="spec-value">${r.pw}kW</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">噪音</span>
+                            <span class="spec-value">${r.noise}</span>
+                        </div>
+                    </div>
+                    <div class="product-tags">
+                        ${r.feat.map(f => `<span class="product-tag">${f}</span>`).join('')}
+                    </div>
+                    ${r.detail ? `
+                    <button class="detail-btn" onclick="this.nextElementSibling.classList.toggle('show'); this.querySelector('.arrow').textContent = this.nextElementSibling.classList.contains('show') ? '▲' : '▼'">
+                        <span>产品详情</span>
+                        <span class="arrow">▼</span>
+                    </button>
+                    <div class="detail-content">
+                        <div class="detail-card">${r.detail}</div>
+                    </div>
+                    ` : ''}
+                    <a href="${r.link}" class="buy-btn" target="_blank" rel="noopener">立即查看 →</a>
+                </div>
+            `).join('');
+
+            setTimeout(() => {
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        // ============================================
+        // Initialize
+        // ============================================
+        function init() {
+            renderAreas();
+            renderFixtures();
+            renderEq();
+            loadPreset('normal');
+        }
+
+        init();
+
+        // ============================================================
+        // MODULE 1: Internationalization (i18n)
+        // ============================================================
+        const LANG = {
+            zh: {
+                home: '首页', booster: '增压泵', circulation: '热水循环器', sewage: '污水提升',
+                title: '增压泵智能选型', subtitle: '基于 GB50015-2019 标准',
+                houseType: '选择户型', normal: '普通住宅', large: '大平层', villa: '别墅',
+                area: '房屋面积', residents: '居住人数', floors: '楼层数（含地下室）',
+                waterSupply: '供水情况', supplyHigh: '二次加压', supplyOld: '老旧小区', supplyTank: '水箱/水井',
+                fixtures: '卫生器具', required: '* 必选', equipment: '附属设备',
+                calcBtn: '🔍 一键智能选型', calcRunning: '⚡ 计算中...',
+                results: '选型结果', equivalent: '当量', flow: '流量', head: '扬程',
+                detail: '产品详情', buy: '立即查看', print: '🖨️ 打印/PDF',
+                hot: '爆品', premium: '高端静音', value: '性价比', pro: '旗舰优选',
+                disclaimer: '⚠️ 免责声明', noFixture: '请至少选择一个卫生器具',
+                exportResult: '📥 导出结果', exportCSV: '📥 导出CSV', exportPrint: '🖨️ 打印',
+                history: '📋 历史记录', clearHistory: '清空', applyHistory: '恢复选型',
+                noHistory: '暂无选型记录', manual: '📄 下载安装说明书',
+                exportTitle: 'Wilo选型结果', confirmClear: '确认清空所有历史记录？',
+                calcFirst: '请先进行选型',
+            },
+            en: {
+                home: 'Home', booster: 'Booster Pump', circulation: 'Circulator', sewage: 'Sewage',
+                title: 'Booster Pump Selector', subtitle: 'Based on GB50015-2019',
+                houseType: 'Layout', normal: 'Standard', large: 'Large Flat', villa: 'Villa',
+                area: 'Area', residents: 'Residents', floors: 'Floors',
+                waterSupply: 'Water Supply', supplyHigh: 'High-rise', supplyOld: 'Old Community', supplyTank: 'Tank/Well',
+                fixtures: 'Fixtures', required: '* Required', equipment: 'Equipment',
+                calcBtn: '🔍 Smart Match', calcRunning: '⚡ Calculating...',
+                results: 'Results', equivalent: 'Equiv', flow: 'Flow', head: 'Head',
+                detail: 'Details', buy: 'View', print: '🖨️ Print/PDF',
+                hot: 'Hot', premium: 'Premium Silent', value: 'Best Value', pro: 'Flagship',
+                disclaimer: '⚠️ Disclaimer', noFixture: 'Please select at least one fixture',
+                exportResult: '📥 Export Results', exportCSV: '📥 Export CSV', exportPrint: '🖨️ Print',
+                history: '📋 History', clearHistory: 'Clear', applyHistory: 'Apply',
+                noHistory: 'No history yet', manual: '📄 Manual',
+                exportTitle: 'Wilo_Selection_Result', confirmClear: 'Clear all history?',
+                calcFirst: 'Please calculate first',
+            }
+        };
+        let currentLang = localStorage.getItem('wilo-lang') || 'zh';
+        let _lastResults = null;
+
+        function switchLang(lang) {
+            currentLang = lang;
+            localStorage.setItem('wilo-lang', lang);
+            document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+            document.querySelector('#langZh').classList.toggle('active', lang === 'zh');
+            document.querySelector('#langEn').classList.toggle('active', lang === 'en');
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (LANG[lang][key]) el.textContent = LANG[lang][key];
+            });
+            const t = LANG[lang];
+            // Update header
+            document.querySelector('.header h1').textContent = t.title;
+            document.querySelector('.header p').textContent = t.subtitle;
+            document.querySelector('.submit-btn').textContent = t.calcBtn;
+            // Tab labels
+            const tabLinks = document.querySelectorAll('.tab-btn');
+            if (tabLinks.length >= 4) {
+                tabLinks[0].innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>' + t.home;
+                tabLinks[1].innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>' + t.booster;
+                tabLinks[2].innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>' + t.circulation;
+                tabLinks[3].innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:3px"><path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/></svg>' + t.sewage;
+            }
+            if (_lastResults) reRenderResults();
+        }
+
+        // ============================================================
+        // MODULE 2: Export Results (CSV)
+        // ============================================================
+        function exportResultsCSV() {
+            if (!_lastResults) { showToast(LANG[currentLang].calcFirst); return; }
+            const r = _lastResults;
+            let csv = '\\uFEFF';
+            csv += LANG[currentLang].exportTitle + '\\n\\n';
+            csv += LANG[currentLang].fixtures + ': ' + Object.entries(r.fixtures).map(([k,c]) =>{ let f=fixtures[k]; return f?f.name+':'+c:k+':'+c; }).join(', ') + '\\n';
+            csv += LANG[currentLang].flow + ',' + LANG[currentLang].head + ',' + LANG[currentLang].equivalent + '\\n';
+            csv += r.flow.toFixed(2) + ' m³/h,' + r.head.toFixed(0) + ' m,' + r.ng.toFixed(1) + ' Ng\\n\\n';
+            csv += LANG[currentLang].detail + '\\n';
+            csv += 'Model,Flow m³/h,Head m,Power kW,Noise\\n';
+            r.products.forEach(p => { csv += p.model + ',' + p.flow + ',' + p.head + ',' + p.power + ',' + p.noise + '\\n'; });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'Wilo_Selection_' + new Date().toISOString().slice(0,10) + '.csv';
+            a.click();
+            showToast('CSV ' + (currentLang === 'en' ? 'downloaded' : '已下载'));
+        }
+
+        // ============================================================
+        // MODULE 3: Calculation History
+        // ============================================================
+        const HIST_KEY = 'wilo_history';
+        const MAX_HIST = 10;
+
+        function saveHistory(params, results) {
+            const entry = {
+                id: Date.now(), time: new Date().toLocaleString(),
+                type: LANG[currentLang].booster, params, products: (results.products||[]).map(p=>p.model).join(', ')
+            };
+            let h = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+            h.unshift(entry);
+            if (h.length > MAX_HIST) h = h.slice(0, MAX_HIST);
+            localStorage.setItem(HIST_KEY, JSON.stringify(h));
+        }
+
+        function getHistory() { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); }
+
+        function clearHistory() {
+            if (!confirm(LANG[currentLang].confirmClear)) return;
+            localStorage.removeItem(HIST_KEY);
+            renderHistory();
+            showToast(LANG[currentLang].clearHistory + (currentLang==='en'?'ed':'完成'));
+        }
+
+        function applyHistoryEntry(entry) {
+            if (entry.params) {
+                const p = entry.params;
+                if (p.type) document.querySelector('.type-btn[onclick*="'+p.type+'"]')?.click();
+                if (p.area) { s.area = p.area; renderAreas(); }
+                if (p.fixtures) { s.fix = JSON.parse(JSON.stringify(p.fixtures)); renderFixtures(); }
+            }
+            toggleHistoryModal();
+            showToast(LANG[currentLang].applyHistory + (currentLang==='en'?'ed':''));
+        }
+
+        function toggleHistoryModal() {
+            const m = document.getElementById('historyModal');
+            const show = !m.classList.contains('show');
+            m.classList.toggle('show', show);
+            if (show) renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            const empty = document.getElementById('historyEmpty');
+            const h = getHistory();
+            if (!h.length) {
+                list.innerHTML = '<div class="history-empty">' + LANG[currentLang].noHistory + '</div>';
+                return;
+            }
+            list.innerHTML = h.map((item, idx) => '<div class="history-item"><div><div class="history-item-time">' + item.time + '</div><div class="history-item-desc">' + (item.products||'') + '</div></div><button class="history-apply-btn" onclick="applyHistoryEntry(getHistory()['+idx+'])">' + LANG[currentLang].applyHistory + '</button></div>').join('');
+        }
+
+        // ============================================================
+        // MODULE 4: Dynamic Manuals
+        // ============================================================
+        const MANUAL_MAP = {
+            'Wilo-HiMulti 1 WiFi': 'https://wilo.com/manuals/himulti-1-wifi.pdf',
+            'Wilo-HiMulti 1 Plus': 'https://wilo.com/manuals/himulti-1-plus.pdf',
+            'Wilo-HiMulti 1 Mini': 'https://wilo.com/manuals/himulti-1-mini.pdf',
+            'Wilo-iCOR Pro 4-46': 'https://wilo.com/manuals/icor-pro-4-46.pdf',
+            'Wilo-iCOR Pro 7-49': 'https://wilo.com/manuals/icor-pro-7-49.pdf',
+            'Wilo-Sky-38': 'https://wilo.com/manuals/sky-38.pdf',
+            'Wilo-Sky-52': 'https://wilo.com/manuals/sky-52.pdf',
+            'Wilo-Sky-65': 'https://wilo.com/manuals/sky-65.pdf',
+            'Wilo-Reno-30': 'https://wilo.com/manuals/reno-30.pdf',
+            'Wilo-Reno-25': 'https://wilo.com/manuals/reno-25.pdf',
+        };
+        function openManual(model) {
+            const url = MANUAL_MAP[model];
+            if (url) { window.open(url, '_blank'); }
+            else { showToast(currentLang === 'en' ? 'Manual not available' : '暂未提供该型号说明书'); }
+        }
+
+        // ============================================================
+        // ENHANCED display() - inject Module 2, 3, 4 into results
+        // ============================================================
+        const __origDisplay = window.display || function(){};
+        window.display = function(ng, flow, head, m, p) {
+            __origDisplay(ng, flow, head, m, p);
+            _lastResults = { ng, flow, head, products: m.slice(0,3).map(r=>({model:r.model,flow:r.rf+'-'+r.mf,head:r.rh+'-'+r.mh+'m',power:r.pw+'kW',noise:r.noise})), fixtures: s.fix, type: s.type };
+
+            // Save history
+            try { saveHistory({ type: s.type, area: s.area, fixtures: s.fix }, _lastResults); } catch(e){}
+
+            // Module 2: Export row
+            const exportRow = document.getElementById('exportRow');
+            if (exportRow) {
+                const t = LANG[currentLang];
+                exportRow.innerHTML = '<button class="export-btn" onclick="exportResultsCSV()">📥 ' + t.exportCSV + '</button><button class="export-btn alt" onclick="window.print()">' + t.exportPrint + '</button><button class="export-btn gold" onclick="toggleHistoryModal()">📋 ' + t.history + '</button>';
+            }
+
+            // Module 4: Manual buttons per product card
+            const cards = document.querySelectorAll('.product-card');
+            cards.forEach((card, idx) => {
+                if (idx >= m.slice(0,3).length) return;
+                const r = m[idx];
+                if (MANUAL_MAP[r.model]) {
+                    const existing = card.querySelector('.manual-btn');
+                    if (!existing) {
+                        const btn = document.createElement('button');
+                        btn.className = 'manual-btn';
+                        btn.textContent = '📄 ' + LANG[currentLang].manual;
+                        btn.onclick = function(){ openManual(r.model); };
+                        const buyBtn = card.querySelector('.buy-btn');
+                        if (buyBtn) buyBtn.parentNode.insertBefore(btn, buyBtn);
+                    }
+                }
+            });
+        };
+
+        // Apply saved language on load
+        (function() {
+            const saved = localStorage.getItem('wilo-lang');
+            if (saved && saved !== 'zh') setTimeout(function(){ switchLang(saved); }, 100);
+        })();
+
+    </script>
+</body>
+</html>
